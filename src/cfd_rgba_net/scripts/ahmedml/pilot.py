@@ -145,6 +145,12 @@ def main():
         help="no. of training steps per epoch",
     )
     ap.add_argument(
+        "--clip-norm",
+        type=float,
+        default=TrainConfig.clip_norm,
+        help="max gradient norm; 'inf' turns clipping off",
+    )
+    ap.add_argument(
         "--batch-size",
         type=int,
         default=TrainConfig.batch_size,
@@ -211,6 +217,7 @@ def main():
         val_every=args.val_every,
         batch_size=args.batch_size,
         steps_per_epoch=args.steps_per_epoch,
+        clip_norm=args.clip_norm,
         compile=args.compile,
         patience=args.patience,
         start_epoch=args.start_epoch,
