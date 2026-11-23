@@ -62,7 +62,7 @@ def train(
     cfg: TrainConfig,
     validate: Callable[[nn.Module], tuple[float, float]],
     out: Path,
-) -> None:
+) -> list[dict]:
     """Train until the validation IoU stops improving or ``cfg.max_epochs``.
 
     Runs on one process, or under ``torchrun`` with one process per GPU when the
@@ -89,6 +89,14 @@ def train(
         wires it in, together with a command line.
     out : pathlib.Path
         The folder for ``last.pt`` and ``best.pt``, the model weights.
+
+    Returns
+    -------
+    list[dict]
+        On rank 0, the epochs' log records, as printed: ``epoch``, ``lr``,
+        ``loss``, ``terms`` (cross-entropy, then ``1 - Dice`` for vortex and
+        for shear layer), and ``val_iou`` on the validated epochs. Empty on the
+        other ranks.
     """
     rank = dist.get_rank() if dist.is_initialized() else 0
     device = next(model.parameters()).device
@@ -130,6 +138,7 @@ def train(
     )
     out.mkdir(parents=True, exist_ok=True)
     best, best_epoch = -1.0, 0
+    history = []
 
     for epoch in range(cfg.start_epoch + 1, cfg.max_epochs + 1):
         net.train()
@@ -191,7 +200,9 @@ def train(
                 stop[0] = epoch - best_epoch >= cfg.patience
             torch.save(model.state_dict(), out / "last.pt")
             print(json.dumps(log), flush=True)
+            history.append(log)
         if dist.is_initialized():
             dist.broadcast(stop, 0)
         if stop.item():
             break
+    return history

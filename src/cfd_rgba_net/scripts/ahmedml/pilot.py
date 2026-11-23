@@ -16,6 +16,8 @@ By default it trains on the 100-run pilot subset of the train split (``--subset
 368`` takes all of it) and validates on 10 runs of the validation split
 (``--val-count`` changes it).
 ``--overfit RUN`` trains and validates on that one run instead.
+When training ends, ``<out>/curves.png`` plots the learning rate, the loss
+terms and the validation IoU per epoch.
 """
 
 import argparse
@@ -25,6 +27,10 @@ import sys
 from datetime import timedelta
 from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 import pandas as pd
 import torch
 import torch.distributed as dist
@@ -42,6 +48,9 @@ from cfd_rgba_net.train import TrainConfig, seed_everything, train
 # patches (roadmap, task 4).
 CLASS_FRACTIONS = (0.017, 0.029)
 PILOT_SUBSET = 100
+# colours of figures.py: vortex orange, shear layer aqua
+INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
+VORTEX, SHEAR, CE = "#eb6834", "#1baf7a", "#2a78d6"
 
 
 def command_line() -> str:
@@ -70,6 +79,93 @@ def command_line() -> str:
     else:
         launcher = [os.path.relpath(sys.executable)]
     return "# command: " + shlex.join(env + launcher + sys.argv)
+
+
+def plot_curves(history: list[dict], n_val: int, path: Path) -> None:
+    """Plot the learning rate, the loss terms and the validation IoU per epoch.
+
+    Parameters
+    ----------
+    history : list[dict]
+        The epochs' log records, as ``train.train`` returns them.
+    n_val : int
+        Number of validation runs, for the IoU panel's title.
+    path : pathlib.Path
+        The PNG to write.
+    """
+    style = {
+        "figure.facecolor": SURF,
+        "axes.facecolor": SURF,
+        "savefig.facecolor": SURF,
+        "axes.edgecolor": INK2,
+        "axes.labelcolor": INK,
+        "xtick.color": INK2,
+        "ytick.color": INK2,
+        "text.color": INK,
+        "axes.grid": True,
+        "grid.color": GRID,
+        "grid.linewidth": 0.6,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "font.size": 10,
+        "axes.titlesize": 11,
+        "legend.frameon": False,
+    }
+    epochs = [r["epoch"] for r in history]
+    val = [r for r in history if "val_iou" in r]
+    with plt.rc_context(style):
+        fig, (a1, a2, a3) = plt.subplots(
+            3,
+            1,
+            figsize=(9, 10),
+            sharex=True,
+            gridspec_kw={"height_ratios": [1, 2, 2]},
+        )
+        a1.plot(epochs, [r["lr"] for r in history], color=INK2, lw=2)
+        a1.set_title("Learning rate", loc="left")
+
+        terms = [
+            ("cross-entropy", CE),
+            ("1 − Dice, vortex", VORTEX),
+            ("1 − Dice, shear layer", SHEAR),
+        ]
+        for i, (name, c) in enumerate(terms):
+            a2.plot(
+                epochs, [r["terms"][i] for r in history], c, lw=1.2, label=name
+            )
+        a2.plot(
+            epochs, [r["loss"] for r in history], INK2, lw=1.2, label="total"
+        )
+        a2.set_yscale("log")
+        a2.set_title("Training loss per epoch (log scale)", loc="left")
+        a2.legend(loc="upper right", ncols=4)
+
+        classes = [("vortex", VORTEX), ("shear layer", SHEAR)]
+        for i, (name, c) in enumerate(classes):
+            iou = [r["val_iou"][i] for r in val]
+            a3.plot(
+                [r["epoch"] for r in val],
+                iou,
+                c,
+                lw=2,
+                marker="o",
+                ms=5,
+                label=name,
+            )
+            if val:  # label the last value at the line's end
+                a3.annotate(
+                    f"{iou[-1]:.3f}",
+                    (val[-1]["epoch"], iou[-1]),
+                    xytext=(6, 0),
+                    textcoords="offset points",
+                    va="center",
+                )
+        a3.set_title(f"Validation IoU, {n_val} runs", loc="left")
+        a3.set_xlabel("epoch")
+        a3.legend(loc="lower right")
+        fig.tight_layout()
+        fig.savefig(path, dpi=130)
+        plt.close(fig)
 
 
 def main():
@@ -263,7 +359,9 @@ def main():
     loss_fn = SegmentationLoss(class_weights(CLASS_FRACTIONS, args.w_max)).to(
         device
     )
-    train(model, dataset, loss_fn, cfg, validate, args.out)
+    history = train(model, dataset, loss_fn, cfg, validate, args.out)
+    if history:  # rank 0 only
+        plot_curves(history, len(val_runs), args.out / "curves.png")
 
 
 if __name__ == "__main__":
