@@ -35,7 +35,7 @@ class Patches(IterableDataset):
 
 
 def run(cfg, tmp_path, capsys):
-    loss_fn = SegmentationLoss(torch.ones(3))
+    loss_fn = SegmentationLoss()
     train(Net(), Patches(), loss_fn, cfg, lambda model: (0.5, 0.5), tmp_path)
     return [json.loads(line) for line in capsys.readouterr().out.splitlines()]
 

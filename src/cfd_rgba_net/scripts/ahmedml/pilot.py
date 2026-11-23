@@ -40,13 +40,10 @@ from cfd_rgba_net.config import CaseConfig, Contract, LabelRules, configs_dir
 from cfd_rgba_net.evaluate import evaluate_run, metrics, pool
 from cfd_rgba_net.label import CLASS_NAMES
 from cfd_rgba_net.loader import PatchDataset
-from cfd_rgba_net.loss import SegmentationLoss, class_weights
+from cfd_rgba_net.loss import SegmentationLoss
 from cfd_rgba_net.model import UNet3D
 from cfd_rgba_net.train import TrainConfig, seed_everything, train
 
-# Fraction of core voxels labelled vortex and shear layer in the sampled train
-# patches (roadmap, task 4).
-CLASS_FRACTIONS = (0.017, 0.029)
 PILOT_SUBSET = 100
 # colours of figures.py: vortex orange, shear layer aqua
 INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
@@ -211,12 +208,6 @@ def main():
     ap.add_argument("--val-every", type=int, default=TrainConfig.val_every)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument(
-        "--w-max",
-        type=float,
-        default=100.0,
-        help="cap on the foreground class weights of the loss",
-    )
-    ap.add_argument(
         "--levels",
         type=int,
         default=5,
@@ -356,9 +347,7 @@ def main():
         model.load_state_dict(
             torch.load(args.resume, map_location=device, weights_only=True)
         )
-    loss_fn = SegmentationLoss(class_weights(CLASS_FRACTIONS, args.w_max)).to(
-        device
-    )
+    loss_fn = SegmentationLoss()
     history = train(model, dataset, loss_fn, cfg, validate, args.out)
     if history:  # rank 0 only
         plot_curves(history, len(val_runs), args.out / "curves.png")
