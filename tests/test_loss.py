@@ -4,7 +4,7 @@ a batch has no labelled voxel."""
 import pytest
 import torch
 
-from cfd_rgba_net.loss import SegmentationLoss, class_weights
+from cfd_rgba_net.loss import SegmentationLoss
 
 
 def make_batch(labelled=True):
@@ -18,16 +18,7 @@ def make_batch(labelled=True):
 
 @pytest.fixture
 def loss_fn():
-    return SegmentationLoss(class_weights((0.017, 0.029)))
-
-
-def test_class_weights_are_capped_inverse_frequencies():
-    assert class_weights((0.017, 0.029)) == pytest.approx(
-        torch.tensor([1.0, 57.8, 33.5]), abs=0.1
-    )
-    assert class_weights((0.001, 0.5)) == pytest.approx(
-        torch.tensor([1.0, 100.0, 1.0])
-    )
+    return SegmentationLoss()
 
 
 def test_values_outside_the_core_do_not_change_the_loss(loss_fn):

@@ -1,0 +1,26 @@
+[2026-11-19 19:45:38] START hp_b8_w1_s10 gpu0
+[2026-11-19 19:45:38] START hp_b8_w10_s10 gpu1
+[2026-11-19 21:35:58] END hp_b8_w1_s10 gpu0 rc=0
+[2026-11-19 21:35:58] START hp_b8_w100_s10 gpu0
+[2026-11-19 21:45:52] END hp_b8_w10_s10 gpu1 rc=0
+[2026-11-19 21:45:52] START hp_b4_w1_s10 gpu1
+[2026-11-19 23:27:41] END hp_b8_w100_s10 gpu0 rc=0
+[2026-11-19 23:27:41] START hp_b4_w10_s10 gpu0
+[2026-11-19 23:32:40] END hp_b4_w1_s10 gpu1 rc=0
+[2026-11-19 23:32:41] START hp_b4_w100_s10 gpu1
+[2026-11-20 01:08:35] END hp_b4_w10_s10 gpu0 rc=0
+[2026-11-20 01:08:35] START hp_b8_w1_s250 gpu0
+[2026-11-20 01:16:34] END hp_b4_w100_s10 gpu1 rc=0
+[2026-11-20 01:16:34] START hp_b8_w10_s250 gpu1
+[2026-11-20 11:35:56] END hp_b8_w1_s250 gpu0 rc=0
+[2026-11-20 11:35:56] START hp_b8_w100_s250 gpu0
+[2026-11-20 11:51:15] END hp_b8_w10_s250 gpu1 rc=0
+[2026-11-20 11:51:15] START hp_b4_w1_s250 gpu1
+[2026-11-20 18:19:34] END hp_b4_w1_s250 gpu1 rc=0
+[2026-11-20 18:19:34] START hp_b4_w10_s250 gpu1
+[2026-11-20 22:03:33] END hp_b8_w100_s250 gpu0 rc=0
+[2026-11-20 22:03:33] START hp_b4_w100_s250 gpu0
+[2026-11-21 00:36:46] END hp_b4_w10_s250 gpu1 rc=0
+[2026-11-21 04:05:07] END hp_b4_w100_s250 gpu0 rc=0
+wrote 12 rows to hyper_param_optim_results.csv
+[2026-11-21 04:05:08] SWEEP DONE
