@@ -1,0 +1,148 @@
+{
+ "run": 144,
+ "commit": "eefcb277175335f95a4c3d4106f5b9783026ee91",
+ "dirty": false,
+ "split": "test_extrap",
+ "csv_sha256": "db00fb73b67eaaee1f8373f4c022773cc221e93cf8a5fdd76341e181de3b89bd",
+ "checkpoint": "runs/hp_b8_w1_s250/best.pt",
+ "checkpoint_sha256": "d48bdc7c0f3c0d55cd51d30167884510b50665bfc8746e7fe634b99071759ade",
+ "model": {
+  "levels": 5
+ },
+ "net": {
+  "all": {
+   "vortex": {
+    "inter": 13275,
+    "pred": 14406,
+    "ref": 14511,
+    "surf_match": 18129,
+    "surf": 18648,
+    "iou": 0.8486766398158804,
+    "dice": 0.9181450357920946,
+    "surface_dice": 0.9721685971685972
+   },
+   "shear_layer": {
+    "inter": 35765,
+    "pred": 38629,
+    "ref": 37874,
+    "surf_match": 54976,
+    "surf": 55688,
+    "iou": 0.8779272423781236,
+    "dice": 0.9349960132282394,
+    "surface_dice": 0.9872144806780635
+   }
+  },
+  "near_body": {
+   "vortex": {
+    "inter": 1122,
+    "pred": 1335,
+    "ref": 1585,
+    "surf_match": 2581,
+    "surf": 2811,
+    "iou": 0.6240266963292548,
+    "dice": 0.7684931506849315,
+    "surface_dice": 0.9181785841337602
+   },
+   "shear_layer": {
+    "inter": 7762,
+    "pred": 8632,
+    "ref": 8125,
+    "surf_match": 15683,
+    "surf": 15840,
+    "iou": 0.8629238465814342,
+    "dice": 0.9264188100495315,
+    "surface_dice": 0.9900883838383838
+   }
+  },
+  "far": {
+   "vortex": {
+    "inter": 0,
+    "pred": 0,
+    "ref": 0,
+    "surf_match": 0,
+    "surf": 0,
+    "iou": null,
+    "dice": null,
+    "surface_dice": null
+   },
+   "shear_layer": {
+    "inter": 328,
+    "pred": 411,
+    "ref": 399,
+    "surf_match": 763,
+    "surf": 810,
+    "iou": 0.6804979253112033,
+    "dice": 0.8098765432098766,
+    "surface_dice": 0.9419753086419753
+   }
+  }
+ },
+ "baseline": {
+  "all": {
+   "vortex": {
+    "inter": 13435,
+    "pred": 16004,
+    "ref": 14511,
+    "surf_match": 19209,
+    "surf": 20260,
+    "iou": 0.7865925058548009,
+    "dice": 0.880550548910372,
+    "surface_dice": 0.9481243830207305
+   },
+   "shear_layer": {
+    "inter": 33052,
+    "pred": 39466,
+    "ref": 37874,
+    "surf_match": 52194,
+    "surf": 57520,
+    "iou": 0.7462969653179191,
+    "dice": 0.8547194207395914,
+    "surface_dice": 0.9074061196105703
+   }
+  },
+  "near_body": {
+   "vortex": {
+    "inter": 1191,
+    "pred": 2317,
+    "ref": 1585,
+    "surf_match": 3058,
+    "surf": 3833,
+    "iou": 0.43932128365916634,
+    "dice": 0.610456176319836,
+    "surface_dice": 0.7978085050873989
+   },
+   "shear_layer": {
+    "inter": 7099,
+    "pred": 11277,
+    "ref": 8125,
+    "surf_match": 15440,
+    "surf": 18727,
+    "iou": 0.5770137364870357,
+    "dice": 0.7317802288423874,
+    "surface_dice": 0.8244780263790249
+   }
+  },
+  "far": {
+   "vortex": {
+    "inter": 0,
+    "pred": 0,
+    "ref": 0,
+    "surf_match": 0,
+    "surf": 0,
+    "iou": null,
+    "dice": null,
+    "surface_dice": null
+   },
+   "shear_layer": {
+    "inter": 388,
+    "pred": 550,
+    "ref": 399,
+    "surf_match": 896,
+    "surf": 949,
+    "iou": 0.6916221033868093,
+    "dice": 0.8177028451001054,
+    "surface_dice": 0.9441517386722866
+   }
+  }
+ }
+}
