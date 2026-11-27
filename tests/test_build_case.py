@@ -158,7 +158,7 @@ def test_store_layout_provenance_and_grid(case):
         == store["labels"].shape[1:]
     )
     assert m["class_names"] == ["vortex", "shear_layer"]
-    assert set(store["ingredients"].array_keys()) == {
+    assert set(store["vortex_identification_criteria"].array_keys()) == {
         "Q_nd",
         "lambda2_nd",
         "omega_mag_nd",
@@ -166,7 +166,8 @@ def test_store_layout_provenance_and_grid(case):
     }
     assert abs(m["geometry"]["H"] - 0.4) < 1e-3  # the sphere's diameter
     assert len(m["provenance"]["inputs"]["volume"]["sha256"]) == 64
-    for f in ("features", "ingredients", "labels"):  # save_vti=True
+    # save_vti=True
+    for f in ("features", "vortex_identification_criteria", "labels"):
         assert (case.out / f"synthetic_run1_{f}.vti").exists()
     # the mesh is x -1..3, z 0..1.5: the grid starts just inside its faces
     g = case.meta["grid"]

@@ -41,13 +41,15 @@ def test_save_case_zarr_round_trips_and_replaces_an_existing_store(tmp_path):
         path,
         SPEC,
         arrays={"inputs": inputs},
-        groups={"ingredients": {"core": core}},
+        groups={"vortex_identification_criteria": {"core": core}},
         attrs={"tag": "second", "x": np.float32(1.5)},
     )
 
     store = zarr.open_group(path, mode="r")
     np.testing.assert_array_equal(store["inputs"][...], inputs)
-    np.testing.assert_array_equal(store["ingredients"]["core"][...], core)
+    np.testing.assert_array_equal(
+        store["vortex_identification_criteria"]["core"][...], core
+    )
     assert store.attrs["tag"] == "second" and store.attrs["x"] == 1.5
     assert store.attrs["grid"]["dims"] == list(SPEC.dims)
     assert (
@@ -55,7 +57,8 @@ def test_save_case_zarr_round_trips_and_replaces_an_existing_store(tmp_path):
         and store.attrs["spacing"] == SPEC.dx
     )
     assert store["inputs"].metadata.dimension_names == ("c", "x", "y", "z")
-    assert store["ingredients"]["core"].metadata.dimension_names == (
+    criteria = store["vortex_identification_criteria"]
+    assert criteria["core"].metadata.dimension_names == (
         "x",
         "y",
         "z",

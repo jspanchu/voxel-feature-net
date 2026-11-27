@@ -1,6 +1,6 @@
 """
-Build one training case: the net's features, label ingredients and labels on the
-voxel grid.
+Build one training case: the net's features, vortex identification criteria
+and labels on the voxel grid.
 
     cfd-rgba-net-build-case --dataset ahmedml --run 1 --data
     /data/.../ahmedML/data --out out
@@ -10,12 +10,13 @@ Writes one Zarr v3 store, <out>/<tag>.zarr, with <tag> = <dataset>_run<N>:
     grid's own velocity, the net's inputs labels          (2, nx, ny, nz) uint8:
     vortex, shear_layer body_sdf        (nx, ny, nz) float32: signed distance to
     the body in units of H, negative inside height          (nx, ny, nz)
-    float32: height above the ground in units of H ingredients/    Q_nd,
+    float32: height above the ground in units of H
+    vortex_identification_criteria/    Q_nd,
     lambda2_nd, omega_mag_nd (float32), core (bool): teacher only attributes
     grid, case config, contract, label rules, geometry, checks, provenance
-and, with --save-vti, <tag>_{features,ingredients,labels}.vti for viewing. The
-grid fills the dataset's domain (configs/datasets/<name>.yaml `domain`, default:
-the mesh bounds).
+and, with --save-vti, <tag>_{features,vortex_identification_criteria,labels}.vti
+for viewing. The grid fills the dataset's domain (configs/datasets/<name>.yaml
+`domain`, default: the mesh bounds).
 """
 
 from __future__ import annotations
@@ -120,9 +121,10 @@ def build_case(
     """Build one training case and write it as a Zarr store.
 
     The steps: read the volume mesh, select and non-dimensionalize its fields,
-    read the body, build the voxel grid, compute the label ingredients on the
-    native mesh, resample them to the grid, assemble the velocity and the
-    geometry arrays, make the labels, compute the net's features on the grid,
+    read the body, build the voxel grid, compute the vortex identification
+    criteria on the native mesh, resample them to the grid, assemble the
+    velocity and the geometry arrays, make the labels, compute the net's
+    features on the grid,
     and write ``<out>/<dataset>_run<run>.zarr`` (and, with ``save_vti``, three
     ``.vti`` files for viewing).
 
@@ -141,7 +143,8 @@ def build_case(
     rules : LabelRules
         The label rules.
     save_vti : bool, optional
-        Also write ``<tag>_{features,ingredients,labels}.vti``.
+        Also write
+        ``<tag>_{features,vortex_identification_criteria,labels}.vti``.
     log : callable, optional
         Called with one progress message (str) per step. Defaults to ``print``.
     max_voxels : int, optional
@@ -170,7 +173,6 @@ def build_case(
     from .baseline import FEATURE_NAMES, grid_features
     from .config import axis_of
     from .geometry import read_body
-    from .ingredients import INGREDIENTS, add_ingredients, gpu_criteria
     from .label import CLASS_NAMES, describe, make_labels
     from .preprocess import (
         U_ND,
@@ -178,6 +180,11 @@ def build_case(
         prepare_mesh,
         read_volume,
         resample_case,
+    )
+    from .vortex_identification_criteria import (
+        VORTEX_IDENTIFICATION_CRITERIA,
+        add_vortex_identification_criteria,
+        gpu_criteria,
     )
 
     # Re_H = U_inf H / nu goes into the metadata, after all the work: fail
@@ -229,16 +236,22 @@ def build_case(
         cfg,
         contract,
         body,
-        [U_ND, *INGREDIENTS],
-        ingredients=lambda mesh, h: add_ingredients(
-            mesh, h, cfg.check_vorticity, cfg.check_cp, criteria=gpu_criteria
+        [U_ND, *VORTEX_IDENTIFICATION_CRITERIA],
+        vortex_identification_criteria=(
+            lambda mesh, h: add_vortex_identification_criteria(
+                mesh,
+                h,
+                cfg.check_vorticity,
+                cfg.check_cp,
+                criteria=gpu_criteria,
+            )
         ),
         max_voxels=max_voxels,
         log=step,
     )
     image, spec, geo = probed.image, probed.spec, probed.geo
-    checks = probed.ingredient_checks
-    step(f"ingredients ready: {checks}")
+    checks = probed.vortex_identification_criteria_checks
+    step(f"vortex identification criteria ready: {checks}")
     # the mesh is freed; the reference values on prep are still used below
     step("resampled to the voxel grid")
 
@@ -252,7 +265,7 @@ def build_case(
             "or the mesh has holes); they are not fluid"
         )
 
-    ing = {k: image[k] for k in INGREDIENTS}
+    ing = {k: image[k] for k in VORTEX_IDENTIFICATION_CRITERIA}
     lab = make_labels(ing, grid.fluid, spec, geo, rules, contract.n_per_H)
     step(
         "class fractions over fluid voxels: "
@@ -273,7 +286,7 @@ def build_case(
             },
         )
         io.save_vti(
-            out / f"{tag}_ingredients.vti",
+            out / f"{tag}_vortex_identification_criteria.vti",
             spec,
             {**ing, "core": lab.core.astype("uint8")},
         )
@@ -341,7 +354,7 @@ def build_case(
             "height": grid.height,
         },
         groups={
-            "ingredients": {
+            "vortex_identification_criteria": {
                 **{k: v.astype("float32") for k, v in ing.items()},
                 "core": lab.core,
             }

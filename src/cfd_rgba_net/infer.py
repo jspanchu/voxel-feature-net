@@ -12,8 +12,8 @@ view.
     net        the net's probabilities from the grid features (resample, finite
     differences on the grid), squashed with --tau-lambda2 and --tau-omega
     (default: the label rules' thresholds) baseline   the label rules on the
-    same grid features labels     the label rules on the ingredients of the
-    native mesh (vtkGradientFilter), then resampled
+    same grid features labels     the label rules on the vortex identification
+    criteria of the native mesh (vtkGradientFilter), then resampled
 
 The net also runs on inputs the user has already computed and squashed into
 [-1, 1], one channel per name in --arrays, from the point arrays of a .vti on
@@ -51,9 +51,12 @@ from vtkmodules.vtkIOXML import vtkXMLImageDataReader
 from .baseline import default_device, grid_features
 from .config import CaseConfig, Contract, LabelRules
 from .geometry import ImageSpec, body_inside
-from .ingredients import add_ingredients, gpu_criteria
 from .label import core_mask
 from .preprocess import U_ND, prepare_mesh, resample_case
+from .vortex_identification_criteria import (
+    add_vortex_identification_criteria,
+    gpu_criteria,
+)
 
 
 def case_features(
@@ -109,7 +112,7 @@ def case_features(
         body,
         names=[U_ND],
         H=H,
-        ingredients=None,
+        vortex_identification_criteria=None,
     )
     image, spec, geo = grid.image, grid.spec, grid.geo
     # without the surface, the body is the hole in the mesh: no cell holds its
@@ -125,7 +128,7 @@ def case_features(
     return torch.from_numpy(features), spec, torch.from_numpy(core)
 
 
-def case_ingredients(
+def case_vortex_identification_criteria(
     ug: vtkUnstructuredGrid,
     cfg: CaseConfig,
     contract: Contract,
@@ -133,7 +136,8 @@ def case_ingredients(
     body: vtkPolyData | None = None,
     H: float | None = None,
 ) -> tuple[torch.Tensor, ImageSpec, torch.Tensor]:
-    """Compute the label ingredients on the native mesh, probe them on the grid.
+    """Compute the vortex identification criteria on the native mesh, probe
+    them on the grid.
 
     As in ``build_case``, the gradient comes from ``vtkGradientFilter`` on the
     native mesh. Unlike it, Q, |omega| and lambda2 are computed in torch with
@@ -157,7 +161,7 @@ def case_ingredients(
 
     Returns
     -------
-    ingredients : torch.Tensor
+    vortex_identification_criteria : torch.Tensor
         Float32 ``(3, nx, ny, nz)``: lambda2*, Q* and |omega|*, in the order of
         the grid features.
     spec : ImageSpec
@@ -175,8 +179,10 @@ def case_ingredients(
         body,
         names=names,
         H=H,
-        ingredients=(
-            lambda mesh, h: add_ingredients(mesh, h, criteria=gpu_criteria)
+        vortex_identification_criteria=(
+            lambda mesh, h: add_vortex_identification_criteria(
+                mesh, h, criteria=gpu_criteria
+            )
         ),
     )
     image, spec, geo = grid.image, grid.spec, grid.geo
@@ -404,12 +410,12 @@ def main(argv: list[str] | None = None):
         ug = read_volume(args.volume, cfg.field_names())
         step(f"read {args.volume.name}: {ug.GetNumberOfCells():,} cells")
         if args.method == "labels":
-            q, spec, core = case_ingredients(
+            q, spec, core = case_vortex_identification_criteria(
                 ug, cfg, contract, rules, body, args.H
             )
             step(
-                f"native-mesh ingredients on a {spec.dims} grid, "
-                f"dx = {spec.dx:.6g}"
+                "native-mesh vortex identification criteria on a "
+                f"{spec.dims} grid, dx = {spec.dx:.6g}"
             )
         else:
             q, spec, core = case_features(

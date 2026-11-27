@@ -92,7 +92,8 @@ def make_labels(
     rules: LabelRules,
     n_per_H: int,
 ) -> LabelResult:
-    """Apply the label rules to the ingredients on the voxel grid.
+    """Apply the label rules to the vortex identification criteria on the voxel
+    grid.
 
     The rules are in the module docstring. Their text in ``describe`` repeats
     them: keep the two in step, and bump ``LABEL_RULES_VERSION`` when a rule
@@ -106,8 +107,9 @@ def make_labels(
     Parameters
     ----------
     ing : dict[str, numpy.ndarray]
-        The resampled ingredients ``Q_nd``, ``lambda2_nd`` and ``omega_mag_nd``,
-        each of shape ``spec.dims``. Non-finite values never satisfy a rule.
+        The resampled vortex identification criteria ``Q_nd``, ``lambda2_nd``
+        and ``omega_mag_nd``, each of shape ``spec.dims``. Non-finite values
+        never satisfy a rule.
     fluid : numpy.ndarray
         Boolean array of shape ``spec.dims``: voxels inside the mesh and outside
         the body.

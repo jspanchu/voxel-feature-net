@@ -1,5 +1,6 @@
 """
-Label ingredients on the native mesh (teacher only, never model inputs):
+Vortex identification criteria on the native mesh (teacher only, never model
+inputs):
     Q*, lambda2*, |omega|* from grad(u/U_inf) * H, cell-centered, distributed to
     the points.
 """
@@ -20,7 +21,7 @@ from .baseline import default_device, lambda2_closed_form
 from .baseline import q_and_vorticity as q_and_vorticity_torch
 from .preprocess import CP, U_CELL, U_ND
 
-INGREDIENTS = ("Q_nd", "lambda2_nd", "omega_mag_nd")
+VORTEX_IDENTIFICATION_CRITERIA = ("Q_nd", "lambda2_nd", "omega_mag_nd")
 
 
 def lambda2(G: np.ndarray, n_chunk: int = 2_000_000) -> np.ndarray:
@@ -113,7 +114,7 @@ def gpu_criteria(G: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     )
 
 
-def add_ingredients(
+def add_vortex_identification_criteria(
     mesh: vtkUnstructuredGrid,
     H: float,
     dataset_vorticity: str | None = None,
@@ -121,7 +122,7 @@ def add_ingredients(
     criteria: Callable[[np.ndarray], tuple[np.ndarray, np.ndarray, np.ndarray]]
     | None = None,
 ) -> dict:
-    """Add the label ingredients to a prepared mesh.
+    """Add the vortex identification criteria to a prepared mesh.
 
     The gradient is taken of the cell velocity (``U_cell``, cell-centered, as
     OpenFOAM stores it) when the mesh has it, else of the point velocity
@@ -133,7 +134,7 @@ def add_ingredients(
     ----------
     mesh : vtkUnstructuredGrid
         The mesh from ``preprocess.prepare_mesh``. Modified in place:
-        ``INGREDIENTS`` are added to its point data.
+        ``VORTEX_IDENTIFICATION_CRITERIA`` are added to its point data.
     H : float
         Reference length, in mesh units.
     dataset_vorticity : str or None, optional

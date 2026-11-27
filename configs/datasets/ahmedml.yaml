@@ -14,7 +14,7 @@ fields:
   pressure: [pMean, p]
 field_source: point                # velocity and pressure are read from the mesh's point data; no fallback to cells
 
-# Arrays the dataset carries that the label ingredients are checked against (sanity checks only; optional).
+# Arrays the dataset carries that the vortex identification criteria are checked against (sanity checks only; optional).
 check_fields:
   vorticity: vorticityMean         # cell array, dimensional vorticity vector
   cp: static(p)_coeffMean          # point array, pressure coefficient

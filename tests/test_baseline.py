@@ -10,7 +10,7 @@ from cfd_rgba_net.baseline import (
     lambda2_closed_form,
 )
 from cfd_rgba_net.config import LabelRules
-from cfd_rgba_net.ingredients import lambda2
+from cfd_rgba_net.vortex_identification_criteria import lambda2
 
 H = 1 / 32
 

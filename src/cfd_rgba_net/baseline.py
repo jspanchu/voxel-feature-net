@@ -17,8 +17,8 @@ import torch
 from .config import LabelRules
 
 # Channels of ``grid_features`` and of the stores' ``features`` array. Computed
-# on the voxel grid, unlike the ingredients of the same names, which come from
-# the native mesh and define the labels.
+# on the voxel grid, unlike the vortex identification criteria of the same
+# names, which come from the native mesh and define the labels.
 FEATURE_NAMES = ("lambda2", "Q", "omega_mag")
 
 
@@ -107,7 +107,8 @@ def q_and_vorticity(G: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
     """Compute the Q criterion and the vorticity magnitude for each velocity
     gradient.
 
-    The same arithmetic as ``ingredients.q_and_vorticity``, in torch and in the
+    The same arithmetic as
+    ``vortex_identification_criteria.q_and_vorticity``, in torch and in the
     dtype of ``G`` (float32).
 
     Parameters
@@ -143,10 +144,11 @@ def lambda2_closed_form(
     """Compute the lambda2 vortex criterion for each velocity gradient, from a
     closed-form eigenvalue.
 
-    This differs on purpose from ``ingredients.lambda2``, which the labels are
-    defined with: that one solves the eigenvalues with ``numpy.linalg.eigvalsh``
-    and stays as it is, so the labels stay exactly as already defined. This one
-    is for the grid features and the baseline only. It takes the eigenvalues of
+    This differs on purpose from ``vortex_identification_criteria.lambda2``,
+    which the labels are defined with: that one solves the eigenvalues with
+    ``numpy.linalg.eigvalsh`` and stays as it is, so the labels stay exactly as
+    already defined. This one is for the grid features and the baseline only.
+    It takes the eigenvalues of
     the symmetric 3 x 3 matrix ``M = S^2 + W^2`` from the trigonometric solution
     of its characteristic cubic (O. K. Smith, 1961), which vectorises on a GPU
     where a batched eigenvalue solver does not: about 0.2 s against 40 s for an
