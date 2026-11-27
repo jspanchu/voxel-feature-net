@@ -1,0 +1,5 @@
+# Keep only the LaTeX sources and figures; everything else is build output.
+/*
+!/.gitignore
+!/*.tex
+!/figures/
