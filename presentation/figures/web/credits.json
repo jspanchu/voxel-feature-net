@@ -1,0 +1,38 @@
+{
+ "ocean": {
+  "file": "Perpetual Ocean 2- Western Boundary Currents (SVS5425 - perpetual ocean2 CLOSE 093 4k clean noDate 00000 print).jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Perpetual_Ocean_2-_Western_Boundary_Currents_(SVS5425_-_perpetual_ocean2_CLOSE_093_4k_clean_noDate_00000_print).jpg",
+  "license": "Public domain",
+  "artist": "NASA's Scientific Visualization Studio - NASA/GSFC/Greg Shirah, NASA/GSFC/Horace Mitchell, NASA/GSFC/Atousa Saberi, ADNET Systems, Inc./Laurence Schuler, ADNET Systems, Inc./Ian Jones, JPL/Josh Willis, Advocates in Manpower Management, Inc./Kathleen Gaeta"
+ },
+ "cosmo": {
+  "file": "Cosmic web.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Cosmic_web.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Volker Springel / Max Planck Institute For Astrophysics"
+ },
+ "medical": {
+  "file": "Aneurysma A cerebri media.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:Aneurysma_A_cerebri_media.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Hellerhoff"
+ },
+ "flame": {
+  "file": "LESPremixedFlame.jpg",
+  "page": "https://commons.wikimedia.org/wiki/File:LESPremixedFlame.jpg",
+  "license": "CC BY-SA 3.0",
+  "artist": "Andreas Kempf"
+ },
+ "plasma": {
+  "file": "Coronal jet and surge.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Coronal_jet_and_surge.png",
+  "license": "CC BY 4.0",
+  "artist": "Daniel N\u00f3brega-Siverio"
+ },
+ "fem": {
+  "file": "Tete revolver etr36 elements finis von Mises.png",
+  "page": "https://commons.wikimedia.org/wiki/File:Tete_revolver_etr36_elements_finis_von_Mises.png",
+  "license": "Public domain",
+  "artist": "\u00c9ducation nationale (France)"
+ }
+}

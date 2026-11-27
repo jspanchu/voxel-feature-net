@@ -1,0 +1,370 @@
+% 5-minute talk: learning to correct feature detection on resampled CFD grids.
+% Build:  latexmk -pdf slides.tex   (slides)
+%         latexmk -pdf notes.tex    (each slide followed by its speaker notes)
+\documentclass[aspectratio=169,14pt]{beamer}
+
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault,lining]{FiraSans}
+\usepackage{fontawesome5}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,fadings}
+
+\ifdefined\withnotes
+  \setbeameroption{show notes}
+  \setbeamertemplate{note page}{%
+    \vspace{1mm}\insertslideintonotes{0.2}\par\vspace{1mm}%
+    \footnotesize\insertnote}
+  \setbeamercolor{note page}{bg=white,fg=black}
+\fi
+
+% Palette: the background matches the renders; purple/yellow match
+% configs/render_default.yaml, lightened slightly so text stays readable.
+\definecolor{paper}{HTML}{141419}
+\definecolor{ink}{HTML}{ECECF1}
+\definecolor{muted}{HTML}{A0A0B0}
+\definecolor{card}{HTML}{23232D}
+\definecolor{unet}{HTML}{00c3ff}
+\definecolor{vortex}{HTML}{A066E0}
+\definecolor{shear}{HTML}{F2BF33}
+\definecolor{bad}{HTML}{FF6B6B}
+\definecolor{good}{HTML}{5CD68A}
+
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamercolor{normal text}{fg=ink}
+\setbeamercolor{frametitle}{fg=ink}
+\setbeamercolor{structure}{fg=shear}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{frametitle}{\vspace{3mm}\usebeamercolor[fg]{frametitle}\usebeamerfont{frametitle}\insertframetitle}
+
+% Network prediction shown on the proof slide (see docs/notes.md).
+\newcommand{\netimage}{figures/run280_hp_b8_w1_s250_net_top_crop.png}
+
+\tikzset{
+  box/.style={draw=muted, fill=card, rounded corners=2mm, line width=0.6pt,
+    minimum width=31mm, minimum height=15mm, align=center, text=ink},
+  flow/.style={-{Latex[length=3mm]}, line width=1.4pt, draw=muted},
+  callout/.style={fill=paper, fill opacity=0.8, text opacity=1, rounded corners=1mm,
+    inner sep=1.2mm, font=\bfseries},
+}
+
+\begin{document}
+
+% ---------------------------------------------------------------- title
+{
+\setbeamertemplate{background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north, inner sep=0] at ([yshift=18mm]current page.north)
+      {\includegraphics[width=\paperwidth]{figures/hero_run280_hp_b8_w1_s250_net_top.png}};
+    \fill[paper, path fading=north] ([yshift=-50mm]current page.north west)
+      rectangle ([yshift=-30mm]current page.north east);
+    \fill[paper] (current page.south west) rectangle
+      ([yshift=-50mm]current page.north east);
+  \end{tikzpicture}}
+\begin{frame}[plain]
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west, align=left, inner sep=0]
+      at ([xshift=10mm,yshift=-52mm]current page.north west) {%
+      {\LARGE\bfseries NN Prediction of Flow Features}\\
+      {\LARGE\bfseries in Bluff-Body Aerodynamics}\\[1mm]
+      {\color{muted} A 3D U-Net that restores vortex and shear-layer}\\
+      {\color{muted} detail on resampled grids}\\[2mm]
+      Jaswant Panchumarti \quad\textcolor{muted}{RIN: 662108912}};
+  \end{tikzpicture}
+  \note<1>{
+    \textbf{($\sim$20 s)}
+    Hi, I'm Jaswant. The picture behind me is the wake of a simplified car,
+    the Ahmed body, seen from above. Purple is vortex cores, yellow is shear
+    layers. A neural network painted this, from a cheap, coarse copy of the
+    simulation. In the next five minutes I want to convince you that's
+    useful, and that it isn't specific to cars.
+  }
+\end{frame}
+}
+
+% ---------------------------------------------------------------- problem
+\begin{frame}{Viz of flow features in unstructured mesh}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    % Unstructured mesh, graded towards a wall
+    \begin{scope}[shift={(0,12)}]
+      \foreach \ya/\yb in {0/1.5,1.5/3.5,3.5/6.5,6.5/11,11/18,18/28} {
+        \foreach \xa in {0,5,...,20} {
+          \pgfmathsetmacro\xb{\xa+5}
+          \draw[muted, line width=0.4pt] (\xa,\ya) rectangle (\xb,\yb);
+          \draw[muted, line width=0.4pt] (\xa,\ya) -- (\xb,\yb);
+        }
+      }
+      \fill[ink!70] (-1,-2) rectangle (26,0);
+      \node[below=3mm, font=\large\bfseries] at (12.5,-2) {20--150 M cells};
+    \end{scope}
+
+    \coordinate (src) at (29,26);
+    \foreach \y/\ic/\t/\d/\vic/\v/\c in {
+        48/\faCubes/Volume render it/tetrahedralize + sort per view/\faHourglassHalf/slow/bad,
+        26/\faLayerGroup/Slice or isosurface/3D structure flattened/\faEyeSlash/partial/shear,
+         4/\faTh/Resample to a grid/{fast, but thin layers vanish}/\faEyeSlash/lossy/shear} {
+      \draw[flow] (src) -- (40,\y);
+      \node[font=\huge, text=ink] at (46,\y) {\ic};
+      \node[anchor=south west, font=\large\bfseries, inner sep=0] (tt) at (53,\y-0.5) {\t};
+      \node[anchor=north west, text=muted, inner sep=0] at (53,\y-2.5) {\d};
+      \node[anchor=base west, text=\c, font=\large\bfseries, xshift=4mm] at (tt.base east) {\vic\ \v};
+    }
+  \end{tikzpicture}
+
+  \pause\vspace{1mm}
+  {\Large\bfseries\color{shear} Keep the fast grid. Restore what it loses.}
+
+  \note<1>{
+    \textbf{($\sim$60 s)}
+    Why should you care? Production CFD lives on unstructured meshes. Tens
+    to hundreds of millions of cells, packed tightly at walls and in thin
+    layers, because that's where the physics happens.
+    \par\medskip
+    Volume rendering those meshes directly means tetrahedralizing and
+    visibility-sorting the cells for every view. It's slow and
+    memory-hungry. So in practice we fall back to slices and isosurfaces,
+    which flatten a 3D structure into a few surfaces.
+    \par\medskip
+    Or we resample to a uniform grid, which renders fast. But the grid
+    spacing is much coarser than the mesh near the walls, so thin shear
+    layers and small vortices smear out or disappear.
+    \par\medskip
+    [click] My point: keep the fast grid, and learn to put back what it
+    loses.
+  }
+\end{frame}
+
+% ---------------------------------------------------------------- method
+\begin{frame}{Teach a network the mesh's answer}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=1mm, node distance=7mm]
+    \node[anchor=west, text=muted, font=\bfseries] at (-16,53)
+      {\faChalkboardTeacher\ Teacher \quad\normalfont(only training can access this)};
+    \node[box] (t1) at (0,40) {Mesh\\velocity};
+    \node[box, right=of t1] (t2) {$\lambda_2,\ Q,\ |\omega|$\\[-1mm]{\small\color{muted}fine stencils}};
+    \node[box, right=of t2] (t3) {Threshold\\rules};
+    \node[box, right=of t3, draw=shear] (t4) {Labels\\per voxel};
+
+    \node[anchor=west, text=muted, font=\bfseries] at (-16,22)
+      {\faUserGraduate\ Student \quad\normalfont(training and inference)};
+    \node[box] (s1) at (0,9) {Grid\\velocity};
+    \node[box, right=of s1] (s2) {$\lambda_2,\ Q,\ |\omega|$\\[-1mm]{\small\color{muted}coarse stencils}};
+    \node[box, right=of s2, draw=ink, fill=unet!40!paper, line width=1.5pt,
+          font=\bfseries] (s3) {3D U-Net};
+    \node[box, right=of s3] (s4)
+      {{\color{muted}none}\\[-0.5mm]{\color{vortex}\bfseries vortex}\\[-0.5mm]{\color{shear}\bfseries shear}};
+
+    \foreach \a/\b in {t1/t2,t2/t3,t3/t4,s1/s2,s2/s3,s3/s4} \draw[flow] (\a) -- (\b);
+    \draw[flow, draw=ink, dashed] (t4.south) -- node[right, text=unet, font=\bfseries]
+      {supervises} (s3.north);
+  \end{tikzpicture}
+
+  \vspace{3mm}
+  {\color{muted} grid spacing: $H/32$ \quad Input chunk: $96^3$ \quad Dataset: AhmedML}
+
+  \note<1>{
+    \textbf{($\sim$60 s)}
+    Here's the idea: a teacher and a student.
+    \par\medskip
+    The teacher works on the original mesh. It computes the classic vortex
+    criteria, lambda-2, Q and vorticity magnitude, with the mesh's own fine
+    stencils, applies threshold rules, and writes a label into every voxel:
+    nothing, vortex core, or shear layer. That's expensive, and we only do
+    it once, for training.
+    \par\medskip
+    The student only sees the coarse grid, with the same three quantities
+    computed from resampled velocity. A 3D U-Net learns to map those
+    imperfect inputs to the teacher's labels. In other words, it learns the
+    correction for what the coarse finite-difference stencil gets wrong.
+    \par\medskip
+    We train on 96x96x96 patches from several hundred Ahmed-body
+    simulations from the public AhmedML dataset.
+  }
+\end{frame}
+
+% ---------------------------------------------------------------- proof
+\begin{frame}{The network sees what grid rules miss}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \def\W{44}\def\H{33.5}
+    \foreach \i/\f/\t/\s in {0/run280_baseline_top_crop/Rules on grid/baseline,
+                             2/run280_labels_top_crop/Rules on mesh/reference} {
+      \node[anchor=south west, inner sep=0] at (\i*47,0)
+        {\includegraphics[width=\W mm]{figures/\f.png}};
+      \node[anchor=base, font=\large\bfseries] at (\i*47+\W/2,\H+7.5) {\t};
+      \node[anchor=base, text=muted] at (\i*47+\W/2,\H+2.5) {\s};
+    }
+    \uncover<3->{
+      \node[anchor=south west, inner sep=0] at (47,0)
+        {\includegraphics[width=\W mm]{\netimage}};
+      \node[anchor=base, font=\large\bfseries, text=ink] at (47+\W/2,\H+7.5) {Network on grid};
+      \node[anchor=base, text=muted] at (47+\W/2,\H+2.5) {this work};
+    }
+    \uncover<1-2>{
+      \draw[muted, dashed, rounded corners=2mm] (47,0) rectangle ++(\W,\H);
+      \node[text=muted, font=\Huge] at (47+\W/2,\H/2) {?};
+    }
+    % Mistakes of the grid rules, in image-relative coordinates
+    \uncover<2->{
+      \begin{scope}[x=\W mm, y=\H mm]
+        \draw[bad, line width=1.8pt] (0.43,0.5) ellipse (0.16 and 0.23);
+        \node[callout, text=bad] at (0.43,0.5) {false shear};
+        \foreach \yc in {0.9,0.1}
+          \draw[bad, line width=1.8pt, dashed] (0.34,\yc) ellipse (0.3 and 0.15);
+        \node[callout, text=bad] at (0.34,0.9) {missed};
+      \end{scope}
+    }
+    % Legend
+    \fill[vortex] (0,-6) rectangle ++(4,4);
+    \node[anchor=west] at (5,-4) {vortex core};
+    \fill[shear] (36,-6) rectangle ++(4,4);
+    \node[anchor=west] at (41,-4) {shear layer};
+    \node[anchor=east, text=muted] at (138,-4) {run 280, top view, held-out};
+  \end{tikzpicture}
+
+  \vspace{2mm}
+  \uncover<3->{%
+    {\large\bfseries\color{vortex} vortex}
+    {\large\bfseries\color{bad} 0.83}
+    {\large\bfseries\color{ink} $\rightarrow$}
+    {\large\bfseries\color{ink}0.89}\qquad
+    {\large\bfseries\color{shear} shear}
+    {\large\bfseries\color{bad} 0.72}
+    {\large\bfseries\color{ink} $\rightarrow$}
+    {\large\bfseries\color{ink}0.87}\\
+    {\small\color{muted} IoU vs.\ mesh labels over 50 unseen runs was observed to be better on every run}}
+
+  \note<1>{
+    \textbf{($\sim$75 s)}
+    This is my best proof. A held-out run, number 280, from above.
+    \par\medskip
+    On the right is the reference: the rules applied on the original
+    unstructured mesh. On the left are the exact same rules applied to the
+    resampled grid. That's what you get today if you resample and
+    threshold.
+    \par\medskip
+    [click] Two things go wrong. Above the roof, the grid rules invent a
+    shear layer that isn't in the reference: the coarse stencil straddles
+    the wall. And along both sides, the thin shear layers near the floor
+    are missing completely.
+    \par\medskip
+    [click] In the middle is the network, from the same coarse grid. The
+    false shear is gone, and the side layers are back. Pause here.
+    \par\medskip
+    Over 50 unseen runs, intersection-over-union against the mesh labels
+    goes from 0.83 to 0.89 for vortices, and from 0.72 to 0.87 for shear
+    layers. The network beats the grid rules on every single run.
+  }
+\end{frame}
+
+% ---------------------------------------------------------------- new car
+\begin{frame}{Same network, a car it has never seen}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \def\W{100}\def\H{18.1}
+    \foreach \y/\f/\t/\c in {44/baseline/Rules on grid/ink,
+                             22/net/Network on grid/ink,
+                             0/labels/Rules on mesh/ink} {
+      \node[anchor=south west, inner sep=0] at (34,\y)
+        {\includegraphics[width=\W mm]{figures/drivaerml_\f_side_crop.png}};
+      \node[anchor=east, font=\large\bfseries, text=\c, align=right] at (32,\y+\H/2) {\t};
+    }
+    \begin{scope}[shift={(34,44)}, x=\W mm, y=\H mm]
+      \draw[bad, line width=1.8pt] (0.30,0.86) ellipse (0.075 and 0.2);
+      \node[callout, text=bad, anchor=west] (lab) at (0.55,0.78) {spurious vortex};
+      \draw[bad, line width=1.4pt, -{Latex}] (lab.west) -- (0.38,0.84);
+    \end{scope}
+  \end{tikzpicture}
+
+  \vspace{1.5mm}
+  {\color{muted} Model trained on Ahmed bodies only, but applied on a 147 Million cell sedan mesh}
+
+  \note<1>{
+    \textbf{($\sim$35 s)}
+    Does it only work on the shape it was trained on? This is DrivAerML, a
+    realistic sedan with a 147-million-cell mesh. The network never saw it.
+    \par\medskip
+    The grid rules again put a vortex above the roof that the mesh labels
+    don't have. The network doesn't, and its wake matches the reference.
+    No retraining, just the same contract: non-dimensional inputs on a grid
+    scaled to the body height.
+  }
+\end{frame}
+
+% ---------------------------------------------------------------- portability
+\begin{frame}{The recipe ports to other fields}
+  \centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \def\W{42}\def\H{20}
+    \foreach \i/\f/\t/\d in {
+        0/ocean/Ocean \& climate/eddies \& fronts,
+        1/cosmo/Cosmology/filaments \& voids,
+        2/medical/Medical imaging/vessels \& calcium,
+        3/flame/Combustion/flame fronts,
+        4/plasma/Plasma \& MHD/current sheets,
+        5/fem/Structural FEM/stress hot spots} {
+      \pgfmathsetmacro\cx{mod(\i,3)*46}
+      \pgfmathsetmacro\cy{\i<3 ? 32 : 0}
+      \begin{scope}
+        \clip[rounded corners=2mm] (\cx,\cy) rectangle ++(\W,\H);
+        \node[anchor=center, inner sep=0] at (\cx+\W/2,\cy+\H/2)
+          {\includegraphics[width=\W mm]{figures/web/\f.jpg}};
+      \end{scope}
+      \node[anchor=north west, inner sep=0, font=\bfseries] at (\cx,\cy-1.5) {\t};
+      \node[anchor=north west, inner sep=0, text=muted, font=\small] at (\cx,\cy-6.5) {\d};
+    }
+    \node[anchor=north west, text=muted, font=\tiny, text width=134mm] at (0,-12)
+      {Images via Wikimedia Commons, cropped: NASA SVS (public domain);
+       V.~Springel/MPA (CC BY-SA 4.0); Hellerhoff (CC BY-SA 3.0);
+       A.~Kempf (CC BY-SA 3.0); D.~Nóbrega-Siverio (CC BY 4.0);
+       Éducation nationale (public domain). Full credits in last slide.};
+    \uncover<2->{
+      \fill[paper, opacity=0.85] (-4,-12) rectangle (138,53);
+      \node[align=center, font=\large\bfseries] at (67,31) {Compute rules on a native mesh to teach a};
+      \node[align=center, font=\large\bfseries, text=unet] at (67,19) {network that recover lost information.};
+    }
+  \end{tikzpicture}
+
+  \note<1>{
+    \textbf{($\sim$50 s)}
+    Bringing it together. Nothing in the method is specific to cars. It
+    needs two things: data whose native form is hard to render, like a big
+    unstructured mesh, particles or AMR; and a rule-based definition of the
+    features people care about.
+    \par\medskip
+    Ocean models on unstructured meshes define eddies with an Okubo-Weiss
+    threshold. Cosmology classifies the cosmic web from eigenvalues of the
+    tidal tensor, structurally the same as lambda-2. Medical scans resampled
+    to isotropic voxels blur thin vessels. Combustion has flame fronts
+    thinner than the grid, plasma has thin current sheets, and structural
+    FEM has stress hot spots that resampling smears.
+    \par\medskip
+    [click] In every case the rule on the native data is the teacher, and a
+    network repairs the grid that people actually look at. Thank you.
+  }
+\end{frame}
+
+% ---------------------------------------------------------------- backup
+\appendix
+\begin{frame}{Image credits}
+  \small\raggedright
+  All via Wikimedia Commons; cropped and resized.\par\medskip
+  \begin{itemize}\setlength\itemsep{1mm}
+    \item Ocean: \emph{Perpetual Ocean 2, Western Boundary Currents},
+      NASA Scientific Visualization Studio. Public domain.
+    \item Cosmology: \emph{Cosmic web}, Volker Springel / Max Planck
+      Institute for Astrophysics. CC BY-SA 4.0.
+    \item Medical: \emph{Aneurysma A.\ cerebri media}, Hellerhoff.
+      CC BY-SA 3.0.
+    \item Combustion: \emph{LES premixed flame}, Andreas Kempf.
+      CC BY-SA 3.0.
+    \item Plasma: \emph{Coronal jet and surge}, Daniel Nóbrega-Siverio.
+      CC BY 4.0.
+    \item FEM: \emph{Tête revolver ETR36, éléments finis von Mises},
+      Éducation nationale (France). Public domain.
+    \item CFD data: AhmedML and DrivAerML (N.~Ashton et al.).
+  \end{itemize}
+\end{frame}
+
+\end{document}

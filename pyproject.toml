@@ -14,6 +14,7 @@ dependencies = [
     "vtk==9.7.1",
     "zarr>=3.4.2",
     "hf-xet>=1.6.0",
+    "torchinfo>=1.8.0",
 ]
 
 [project.scripts]
