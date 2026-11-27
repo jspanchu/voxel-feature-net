@@ -63,7 +63,8 @@ class Contract:
     Attributes
     ----------
     contract_version : str
-        Version of the contract. Must equal ``cfd_rgba_net.CONTRACT_VERSION``.
+        Version of the contract. Must equal
+        ``voxel_feature_net.CONTRACT_VERSION``.
     n_per_H : int
         Voxels per reference length H, so the voxel size is
         ``dx = H / n_per_H``.
@@ -94,7 +95,7 @@ class Contract:
         ------
         ValueError
             If the file's ``contract_version`` differs from
-            ``cfd_rgba_net.CONTRACT_VERSION``.
+            ``voxel_feature_net.CONTRACT_VERSION``.
         """
         d = _load(path or configs_dir() / "contract_v1.yaml")
         version = str(d["contract_version"])
@@ -128,7 +129,8 @@ class LabelRules:
     Attributes
     ----------
     label_rules_version : str
-        Version of the rules. Must equal ``cfd_rgba_net.LABEL_RULES_VERSION``.
+        Version of the rules. Must equal
+        ``voxel_feature_net.LABEL_RULES_VERSION``.
     tau_lambda2 : float
         A voxel is a vortex when ``lambda2* < -tau_lambda2`` and ``Q* > 0``.
     tau_omega : float
@@ -166,7 +168,7 @@ class LabelRules:
         ------
         ValueError
             If the file's ``label_rules_version`` differs from
-            ``cfd_rgba_net.LABEL_RULES_VERSION``.
+            ``voxel_feature_net.LABEL_RULES_VERSION``.
         TypeError
             If the file misses a field or holds an unknown one.
         """

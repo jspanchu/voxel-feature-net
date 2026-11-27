@@ -4,7 +4,13 @@ import numpy as np
 import pytest
 import torch
 
-from cfd_rgba_net.evaluate import class_counts, metrics, pool, predict, score
+from voxel_feature_net.evaluate import (
+    class_counts,
+    metrics,
+    pool,
+    predict,
+    score,
+)
 
 
 def test_windowed_inference_matches_whole_volume():

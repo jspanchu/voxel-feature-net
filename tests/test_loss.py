@@ -4,7 +4,7 @@ a batch has no labelled voxel."""
 import pytest
 import torch
 
-from cfd_rgba_net.loss import SegmentationLoss
+from voxel_feature_net.loss import SegmentationLoss
 
 
 def make_batch(labelled=True):

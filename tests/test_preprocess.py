@@ -9,9 +9,9 @@ from helpers import add, box_mesh, cell_centers, interior, set_linear_velocity
 from vtkmodules.util.numpy_support import vtk_to_numpy
 from vtkmodules.vtkCommonDataModel import vtkUnstructuredGrid
 
-from cfd_rgba_net.config import VectorField
-from cfd_rgba_net.geometry import ImageSpec
-from cfd_rgba_net.preprocess import U_ND, prepare_mesh, resample
+from voxel_feature_net.config import VectorField
+from voxel_feature_net.geometry import ImageSpec
+from voxel_feature_net.preprocess import U_ND, prepare_mesh, resample
 
 
 @pytest.mark.parametrize("source", ["point", "cell"])

@@ -3,7 +3,7 @@ import math
 import pytest
 import torch
 
-from cfd_rgba_net.infer import normalized_entropy
+from voxel_feature_net.infer import normalized_entropy
 
 
 def test_normalized_entropy_spans_certain_to_uniform_and_is_zero_off_core():

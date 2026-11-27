@@ -3,7 +3,7 @@
 The pipeline runs raw volume mesh -> classes on the voxel grid -> one PNG per
 view.
 
-    cfd-rgba-net-infer volume_280.vtu --body ahmed_280.stl --method net \
+    voxel-feature-net-infer volume_280.vtu --body ahmed_280.stl --method net \
         --checkpoint runs/pilot/best.pt --out out/run280_net
         [--views side top rear] [--tau-lambda2 0.5 --tau-omega 2.0]
 
@@ -19,7 +19,7 @@ The net also runs on inputs the user has already computed and squashed into
 [-1, 1], one channel per name in --arrays, from the point arrays of a .vti on
 the voxel grid:
 
-    cfd-rgba-net-infer inputs.vti --arrays a b c \
+    voxel-feature-net-infer inputs.vti --arrays a b c \
         --checkpoint runs/pilot/best.pt --out out/mine [--body body.stl]
 
 All of its voxels are scored, and --body is only drawn.
@@ -29,8 +29,8 @@ entropy of the net's three class probabilities over ln 3, drawn alone. With
 --body these are close-ups of the body and its near wake, and
 <out>_<view>_domain[_uncertainty].png frame the whole grid. The
 classes are 0 outside the core (walls and the floor), as in
-cfd-rgba-net-evaluate. Without --body, pass --H, the reference length in mesh
-units; the body is then the hole in the mesh.
+voxel-feature-net-evaluate. Without --body, pass --H, the reference length in
+mesh units; the body is then the hole in the mesh.
 """
 
 from __future__ import annotations
@@ -264,7 +264,7 @@ def normalized_entropy(p: torch.Tensor) -> torch.Tensor:
 
 
 def main(argv: list[str] | None = None):
-    """Run the ``cfd-rgba-net-infer`` command line.
+    """Run the ``voxel-feature-net-infer`` command line.
 
     Parameters
     ----------

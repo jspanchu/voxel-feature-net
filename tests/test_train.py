@@ -7,8 +7,8 @@ import torch
 from torch import nn
 from torch.utils.data import IterableDataset
 
-from cfd_rgba_net.loss import SegmentationLoss
-from cfd_rgba_net.train import TrainConfig, train
+from voxel_feature_net.loss import SegmentationLoss
+from voxel_feature_net.train import TrainConfig, train
 
 
 class Net(nn.Module):

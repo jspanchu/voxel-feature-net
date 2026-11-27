@@ -1,6 +1,6 @@
 import pytest
 
-from cfd_rgba_net.config import CaseConfig, Contract, LabelRules, axis_of
+from voxel_feature_net.config import CaseConfig, Contract, LabelRules, axis_of
 
 
 def write_case(

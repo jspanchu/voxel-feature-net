@@ -3,8 +3,8 @@ keeps and reports."""
 
 import pytest
 
-from cfd_rgba_net import batch
-from cfd_rgba_net.batch import parse_runs
+from voxel_feature_net import batch
+from voxel_feature_net.batch import parse_runs
 
 DATASET_YAML = """dataset: T
 files:

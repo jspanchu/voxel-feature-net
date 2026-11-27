@@ -21,9 +21,9 @@ file exists with the recorded size. A failed run is logged to
 <staging>/failures.log and its staged original is kept. The exit status is 0
 even when runs failed; check the log or the final "finished" line.
 
-    python src/cfd_rgba_net/scripts/ahmedml/fix_wedges.py --runs 1-499 \
-        --data /data/cfd-rgba-net-data/ahmedML/data \
-        --staging /data/cfd-rgba-net-data/ahmedML/staging --workers 2
+    python src/voxel_feature_net/scripts/ahmedml/fix_wedges.py --runs 1-499 \
+        --data /data/voxel-feature-net-data/ahmedML/data \
+        --staging /data/voxel-feature-net-data/ahmedML/staging --workers 2
 """
 
 import argparse
@@ -63,7 +63,7 @@ from vtkmodules.vtkIOXML import (
     vtkXMLUnstructuredGridWriter,
 )
 
-from cfd_rgba_net.batch import parse_runs
+from voxel_feature_net.batch import parse_runs
 
 REPO = "neashton/ahmedml"
 # The wedge permutation that mirrors a wedge: reverses all five faces.
@@ -922,10 +922,10 @@ def write_vtu(grid, path, setting):
 def sha256_file(path, block=1 << 24):
     """Hash a file in blocks.
 
-    This deliberately does not reuse `cfd_rgba_net.io.sha256`. That function
-    caches the digest in a sidecar file, which would litter the staging folder,
-    and a cached digest could hide a corrupt download from the check against
-    Hugging Face's hash.
+    This deliberately does not reuse `voxel_feature_net.io.sha256`. That
+    function caches the digest in a sidecar file, which would litter the
+    staging folder, and a cached digest could hide a corrupt download from the
+    check against Hugging Face's hash.
 
     Parameters
     ----------

@@ -3,12 +3,13 @@ Train the 3D UNet for the Phase 1.1 pilot (roadmap, task 7).
 
 Example: use 2 gpus on a machine
 
-    torchrun --nproc_per_node=2 src/cfd_rgba_net/scripts/ahmedml/pilot.py \\
-        --stores /data2/cfd-rgba-net-data/ahmedML/out_v1 \\
-        --cache /data2/cfd-rgba-net-data/ahmedML/index --out runs/pilot
+    torchrun --nproc_per_node=2 \\
+        src/voxel_feature_net/scripts/ahmedml/pilot.py \\
+        --stores /data2/voxel-feature-net-data/ahmedML/out_v1 \\
+        --cache /data2/voxel-feature-net-data/ahmedML/index --out runs/pilot
 
 Example: run the overfit test
-    python src/cfd_rgba_net/scripts/ahmedml/pilot.py ... \\
+    python src/voxel_feature_net/scripts/ahmedml/pilot.py ... \\
         --overfit 216 --max-epochs 40 \\
         --out runs/overfit
 
@@ -35,14 +36,19 @@ import pandas as pd
 import torch
 import torch.distributed as dist
 
-from cfd_rgba_net.batch import store_path
-from cfd_rgba_net.config import CaseConfig, Contract, LabelRules, configs_dir
-from cfd_rgba_net.evaluate import evaluate_run, metrics, pool
-from cfd_rgba_net.label import CLASS_NAMES
-from cfd_rgba_net.loader import PatchDataset
-from cfd_rgba_net.loss import SegmentationLoss
-from cfd_rgba_net.model import UNet3D
-from cfd_rgba_net.train import TrainConfig, seed_everything, train
+from voxel_feature_net.batch import store_path
+from voxel_feature_net.config import (
+    CaseConfig,
+    Contract,
+    LabelRules,
+    configs_dir,
+)
+from voxel_feature_net.evaluate import evaluate_run, metrics, pool
+from voxel_feature_net.label import CLASS_NAMES
+from voxel_feature_net.loader import PatchDataset
+from voxel_feature_net.loss import SegmentationLoss
+from voxel_feature_net.model import UNet3D
+from voxel_feature_net.train import TrainConfig, seed_everything, train
 
 PILOT_SUBSET = 100
 # colours of figures.py: vortex orange, shear layer aqua

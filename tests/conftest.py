@@ -5,7 +5,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent))
 
-from cfd_rgba_net.config import CaseConfig, Flow, VectorField
+from voxel_feature_net.config import CaseConfig, Flow, VectorField
 
 
 @pytest.fixture

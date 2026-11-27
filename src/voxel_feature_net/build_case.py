@@ -2,7 +2,7 @@
 Build one training case: the net's features, vortex identification criteria
 and labels on the voxel grid.
 
-    cfd-rgba-net-build-case --dataset ahmedml --run 1 --data
+    voxel-feature-net-build-case --dataset ahmedml --run 1 --data
     /data/.../ahmedML/data --out out
 
 Writes one Zarr v3 store, <out>/<tag>.zarr, with <tag> = <dataset>_run<N>:
@@ -366,7 +366,7 @@ def build_case(
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Run the ``cfd-rgba-net-build-case`` command line.
+    """Run the ``voxel-feature-net-build-case`` command line.
 
     Parameters
     ----------
