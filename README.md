@@ -13,18 +13,18 @@ source .venv/bin/activate
 configs/contract_v1.yaml        input contract v1.0: n_per_H and the SDF (signed-distance-field) band (units of H)
 configs/label_rules_v1.yaml     rules v1 that contains the thresholds applied to Q*, lambda2* and |omega|* in (units of H) to generate labels
 configs/datasets/*.yaml         per-dataset case parameters: files, field names and source (point or cell), U_inf, frame, ground
-src/cfd_rgba_net/               # Listed in typical workflow order
+src/voxel_feature_net/               # Listed in typical workflow order
     config.py                   loads the contract, label_rules and dataset YAML
     geometry.py                 Read body STL, compute voxel grid on the mesh axes, and SDF from body. 
     preprocess.py               Go from unstructured mesh to model input features (shared by training and inference)
     vortex_identification_criteria.py  Q*, lambda2*, |omega|* on the native mesh (label teacher)
     label.py                    applies label rules v1 as thresholds to the vortex identification criteria on the voxel grid
     io.py                       Zarr v3 case store, vti writer, provenance (git commit, input SHA-256)
-    build_case.py               generate one training case, end to end (CLI: cfd-rgba-net-build-case)
+    build_case.py               generate one training case, end to end (CLI: voxel-feature-net-build-case)
     batch.py                    executes build_case.py for a large batch of runs, downloading vtu files in parallel.
     loader.py                   96^3 training patches from the case stores of one split (PyTorch dataset)
     baseline.py                 the rules on the grid's own gradients: the baseline, and the net's input features
-    infer.py                    unseen case, end to end: raw mesh -> features -> probabilities -> renders (CLI: cfd-rgba-net-infer)
+    infer.py                    unseen case, end to end: raw mesh -> features -> probabilities -> renders (CLI: voxel-feature-net-infer)
     render.py                   GPU volume rendering of the probabilities, one colour per feature
     scripts/ahmedml/
         fix_wedges.py               rewrites the AhmedML VTUs with VTK's wedge point order (source of jspanchu/ahmedml)
@@ -44,13 +44,13 @@ either sign.
 
 ```sh
 # one case, from run files already on disk in <data>/run_<N>/
-cfd-rgba-net-build-case --dataset ahmedml --run 1 --data <data> --out out_v1 --save-vti
+voxel-feature-net-build-case --dataset ahmedml --run 1 --data <data> --out out_v1 --save-vti
 
 # many runs: each run is downloaded from the dataset's Hugging Face repo (hf_repo in its YAML) into a
 # temporary work folder, built, and its downloaded files deleted, so only the Zarr stores are kept
-cfd-rgba-net-batch --dataset ahmedml --runs 1-499 \
-    --out /data2/cfd-rgba-net-data/ahmedML/out_v1 --workers 6
-cfd-rgba-net-batch --dataset windsorml --runs 0-349 --out /data2/cfd-rgba-net-data/windsorML/out_v1   # ~80 GB per build
+voxel-feature-net-batch --dataset ahmedml --runs 1-499 \
+    --out /data2/voxel-feature-net-data/ahmedML/out_v1 --workers 6
+voxel-feature-net-batch --dataset windsorml --runs 0-349 --out /data2/voxel-feature-net-data/windsorML/out_v1   # ~80 GB per build
 ```
 
 ## Inference on an unseen case
@@ -67,9 +67,9 @@ hf download jspanchu/ahmedml run_280/volume_280.vtu run_280/ahmed_280.stl --repo
 
 common="data/run_280/volume_280.vtu --body data/run_280/ahmed_280.stl --dataset configs/datasets/ahmedml.yaml
         --contract configs/contract_v1.yaml --rules configs/label_rules_v1.yaml --views side top rear"
-cfd-rgba-net-infer $common --method net --checkpoint runs/pilot/best.pt --out out/run280_net
-cfd-rgba-net-infer $common --method baseline --out out/run280_baseline  # the rules on the grid's gradients
-cfd-rgba-net-infer $common --method labels --out out/run280_labels      # the rules on the native mesh's gradients
+voxel-feature-net-infer $common --method net --checkpoint runs/pilot/best.pt --out out/run280_net
+voxel-feature-net-infer $common --method baseline --out out/run280_baseline  # the rules on the grid's gradients
+voxel-feature-net-infer $common --method labels --out out/run280_labels      # the rules on the native mesh's gradients
 ```
 
 The net (`UNet3D(n_in=3, n_out=3)`) takes features in [-1, 1], with -1 meaning "no feature", and does no
@@ -79,7 +79,7 @@ thresholding of its own. From a .vtu, `infer` squashes lambda2\*, Q\* and |omega
 voxel grid, save them as point arrays of a .vti, and name them in channel order:
 
 ```sh
-cfd-rgba-net-infer inputs.vti --arrays a b c --checkpoint runs/pilot/best.pt --out out/mine [--body body.stl]
+voxel-feature-net-infer inputs.vti --arrays a b c --checkpoint runs/pilot/best.pt --out out/mine [--body body.stl]
 ```
 
 ## Tests

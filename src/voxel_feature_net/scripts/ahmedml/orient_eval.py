@@ -5,8 +5,8 @@ augments with the 48 axis permutations and flips of a cube. A net that was
 trained without them scores well on the stored orientation and poorly on the
 rest.
 
-    python -I src/cfd_rgba_net/scripts/ahmedml/orient_eval.py \\
-        --stores /data/cfd-rgba-net-data/ahmedML/out_v1 \\
+    python -I src/voxel_feature_net/scripts/ahmedml/orient_eval.py \\
+        --stores /data/voxel-feature-net-data/ahmedML/out_v1 \\
         --out results/orient.json runs/r0_seed1/last.pt runs/r2_noaug/last.pt
 
 Each case's features, signed distance, height, labels and core are re-oriented
@@ -28,12 +28,17 @@ import pandas as pd
 import torch
 import zarr
 
-from cfd_rgba_net.batch import store_path
-from cfd_rgba_net.config import CaseConfig, Contract, LabelRules, configs_dir
-from cfd_rgba_net.evaluate import metrics, pool, predict, score
-from cfd_rgba_net.label import CLASS_NAMES, core_mask
-from cfd_rgba_net.loader import orient
-from cfd_rgba_net.model import UNet3D
+from voxel_feature_net.batch import store_path
+from voxel_feature_net.config import (
+    CaseConfig,
+    Contract,
+    LabelRules,
+    configs_dir,
+)
+from voxel_feature_net.evaluate import metrics, pool, predict, score
+from voxel_feature_net.label import CLASS_NAMES, core_mask
+from voxel_feature_net.loader import orient
+from voxel_feature_net.model import UNet3D
 
 # name: (perm, sign). New axis i is old axis perm[i], flipped where sign is -1.
 # Each name says what the net sees relative to the stored case, whose x is the

@@ -73,7 +73,7 @@ def train(
     ----------
     model : torch.nn.Module
         The network, already on its device.
-    dataset : cfd_rgba_net.loader.PatchDataset
+    dataset : voxel_feature_net.loader.PatchDataset
         Yields patches with ``inputs``, ``labels`` and ``core``. Its ``seed`` is
         set to ``cfg.seed + rank``, so that ranks draw different patches.
     loss_fn : callable

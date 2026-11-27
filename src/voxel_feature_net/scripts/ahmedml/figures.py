@@ -1,6 +1,6 @@
 """
 Progress figures (data trends and distributions) from the AhmedML case stores
-(<out>/ahmedml_run<N>.zarr, written by cfd-rgba-net-batch).
+(<out>/ahmedml_run<N>.zarr, written by voxel-feature-net-batch).
 
     slant      box plots of per-case class fraction vs. slant-angle bin
                (store attributes only)
@@ -21,9 +21,9 @@ Needs matplotlib, which is not a declared dependency of the project: it is
 installed with vtk.
 
 Usage:
-    python src/cfd_rgba_net/scripts/ahmedml/figures.py \\
+    python src/voxel_feature_net/scripts/ahmedml/figures.py \\
         slant sections hist corr \\
-        --out /data/cfd-rgba-net-data/ahmedML/out_v1 --fig figures
+        --out /data/voxel-feature-net-data/ahmedML/out_v1 --fig figures
 """
 
 import argparse

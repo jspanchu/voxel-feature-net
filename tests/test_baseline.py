@@ -4,13 +4,13 @@ depend on the grid's orientation."""
 import numpy as np
 import torch
 
-from cfd_rgba_net.baseline import (
+from voxel_feature_net.baseline import (
     baseline_classes,
     grid_features,
     lambda2_closed_form,
 )
-from cfd_rgba_net.config import LabelRules
-from cfd_rgba_net.vortex_identification_criteria import lambda2
+from voxel_feature_net.config import LabelRules
+from voxel_feature_net.vortex_identification_criteria import lambda2
 
 H = 1 / 32
 

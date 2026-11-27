@@ -3,10 +3,10 @@ Build and cache the sampling index of every run of a split (roadmap, Phase 1.1
 task 2), in parallel, with progress. Runs whose cached index is current are
 skipped, so it can be stopped and restarted.
 
-    python src/cfd_rgba_net/scripts/ahmedml/build_index.py \\
-        --out /data/cfd-rgba-net-data/ahmedML/out_v1 \\
+    python src/voxel_feature_net/scripts/ahmedml/build_index.py \\
+        --out /data/voxel-feature-net-data/ahmedML/out_v1 \\
         --csv configs/splits/ahmedml_v1.csv \\
-        --cache /data/cfd-rgba-net-data/ahmedML/index
+        --cache /data/voxel-feature-net-data/ahmedML/index
 """
 
 import argparse
@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from cfd_rgba_net.loader import load_index
+from voxel_feature_net.loader import load_index
 
 
 def build(job):

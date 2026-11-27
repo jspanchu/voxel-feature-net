@@ -4,9 +4,9 @@ masks)."""
 import numpy as np
 import pytest
 
-from cfd_rgba_net.config import Axis, LabelRules
-from cfd_rgba_net.geometry import CaseGeometry, ImageSpec
-from cfd_rgba_net.label import CLASS_NAMES, make_labels
+from voxel_feature_net.config import Axis, LabelRules
+from voxel_feature_net.geometry import CaseGeometry, ImageSpec
+from voxel_feature_net.label import CLASS_NAMES, make_labels
 
 N_PER_H = 32
 H = 1.0

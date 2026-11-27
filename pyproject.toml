@@ -1,7 +1,7 @@
 [project]
-name = "cfd-rgba-net"
+name = "voxel-feature-net"
 version = "0.1.0"
-description = "Learned color & opacity transfer functions for CFD flow features"
+description = "Learned per-voxel feature probabilities on volumes resampled from unstructured grids"
 license = "Apache-2.0"
 requires-python = ">=3.12"
 dependencies = [
@@ -18,10 +18,10 @@ dependencies = [
 ]
 
 [project.scripts]
-cfd-rgba-net-build-case = "cfd_rgba_net.build_case:main"
-cfd-rgba-net-batch = "cfd_rgba_net.batch:main"
-cfd-rgba-net-evaluate = "cfd_rgba_net.evaluate:main"
-cfd-rgba-net-infer = "cfd_rgba_net.infer:main"
+voxel-feature-net-build-case = "voxel_feature_net.build_case:main"
+voxel-feature-net-batch = "voxel_feature_net.batch:main"
+voxel-feature-net-evaluate = "voxel_feature_net.evaluate:main"
+voxel-feature-net-infer = "voxel_feature_net.infer:main"
 
 [dependency-groups]
 dev = [
@@ -36,10 +36,10 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/cfd_rgba_net"]
+packages = ["src/voxel_feature_net"]
 
 [tool.hatch.build.targets.wheel.force-include]
-"configs" = "cfd_rgba_net/configs"
+"configs" = "voxel_feature_net/configs"
 
 [tool.uv.sources]
 torch = { index = "pytorch-cuda", marker = "platform_system == 'Linux' or platform_system == 'Windows'" }
@@ -65,7 +65,7 @@ python = ".venv"
 # Tests and scripts build arguments dynamically (``**kwargs`` dicts, zarr and
 # torch internals), which ty cannot follow. Check these rules only in src/.
 [[tool.ty.overrides]]
-include = ["tests/**", "src/cfd_rgba_net/scripts/**"]
+include = ["tests/**", "src/voxel_feature_net/scripts/**"]
 
 [tool.ty.overrides.rules]
 invalid-argument-type = "ignore"

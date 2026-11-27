@@ -4,7 +4,7 @@ channels and classes."""
 import pytest
 import torch
 
-from cfd_rgba_net.model import UNet3D
+from voxel_feature_net.model import UNet3D
 
 
 @pytest.mark.parametrize(

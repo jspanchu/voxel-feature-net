@@ -2,7 +2,7 @@ r"""
 Evaluation harness (roadmap, Phase 1.1 task 6): turns a checkpoint and a
 split into scores.
 
-    cfd-rgba-net-evaluate --checkpoint runs/pilot/best.pt --split val \
+    voxel-feature-net-evaluate --checkpoint runs/pilot/best.pt --split val \
         --stores /data/.../out_v1 --out results/pilot_val --baseline
 
 Sliding-window inference runs the net on whole cases. Metrics compare a mask
@@ -352,7 +352,7 @@ def file_sha256(path: Path) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the ``cfd-rgba-net-evaluate`` command line.
+    """Run the ``voxel-feature-net-evaluate`` command line.
 
     Parameters
     ----------
@@ -395,7 +395,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "--runs",
         help="score only these runs of the split, as in "
-        "cfd-rgba-net-batch --runs",
+        "voxel-feature-net-batch --runs",
     )
     ap.add_argument(
         "--baseline",

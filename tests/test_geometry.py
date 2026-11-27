@@ -17,8 +17,8 @@ from vtkmodules.vtkFiltersCore import (
 from vtkmodules.vtkFiltersSources import vtkCubeSource, vtkSphereSource
 from vtkmodules.vtkIOGeometry import vtkSTLWriter
 
-from cfd_rgba_net.config import Axis, Contract
-from cfd_rgba_net.geometry import (
+from voxel_feature_net.config import Axis, Contract
+from voxel_feature_net.geometry import (
     CaseGeometry,
     ImageSpec,
     case_geometry,

@@ -9,10 +9,10 @@ import torch
 import zarr
 from torch.utils.data import DataLoader
 
-from cfd_rgba_net.config import LabelRules
-from cfd_rgba_net.geometry import ImageSpec
-from cfd_rgba_net.io import save_case_zarr
-from cfd_rgba_net.loader import PatchDataset
+from voxel_feature_net.config import LabelRules
+from voxel_feature_net.geometry import ImageSpec
+from voxel_feature_net.io import save_case_zarr
+from voxel_feature_net.loader import PatchDataset
 
 # voxels per side: smaller than a patch, so every patch is partly zero padding
 N = 40

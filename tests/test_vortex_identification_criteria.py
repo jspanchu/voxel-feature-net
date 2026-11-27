@@ -9,8 +9,8 @@ import pytest
 from helpers import box_mesh, interior, set_linear_velocity
 from vtkmodules.util.numpy_support import numpy_to_vtk, vtk_to_numpy
 
-from cfd_rgba_net.preprocess import prepare_mesh
-from cfd_rgba_net.vortex_identification_criteria import (
+from voxel_feature_net.preprocess import prepare_mesh
+from voxel_feature_net.vortex_identification_criteria import (
     add_vortex_identification_criteria,
     gpu_criteria,
 )
@@ -53,7 +53,7 @@ def test_linear_fields_exact(
     at points 2 cells or more from the boundary. Near walls that layer is far
     thinner than a voxel and is removed by the label rules' wall erosion. The
     same holds for the torch criteria that
-    ``cfd-rgba-net-infer --method labels`` uses.
+    ``voxel-feature-net-infer --method labels`` uses.
     """
     ug = box_mesh(tets=tets)
     set_linear_velocity(ug, field, both=both)

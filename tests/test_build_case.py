@@ -16,8 +16,8 @@ from vtkmodules.vtkFiltersSources import vtkSphereSource
 from vtkmodules.vtkIOGeometry import vtkSTLWriter
 from vtkmodules.vtkIOXML import vtkXMLUnstructuredGridWriter
 
-from cfd_rgba_net.build_case import build_case
-from cfd_rgba_net.config import CaseConfig, Contract, LabelRules
+from voxel_feature_net.build_case import build_case
+from voxel_feature_net.config import CaseConfig, Contract, LabelRules
 
 DATASET_YAML = """
 dataset: Synthetic

@@ -2,17 +2,17 @@ r"""
 Build many training cases of one dataset, downloading each run from Hugging Face
 as it is needed.
 
-    cfd-rgba-net-batch --dataset windsorml --runs 0-349 \
-        --out /data/cfd-rgba-net-data/windsorML/out_v1
-    cfd-rgba-net-batch --dataset ahmedml \
+    voxel-feature-net-batch --dataset windsorml --runs 0-349 \
+        --out /data/voxel-feature-net-data/windsorML/out_v1
+    voxel-feature-net-batch --dataset ahmedml \
         --runs ahmedML/data/geo_parameters_all.csv \
-        --out /data/cfd-rgba-net-data/ahmedML/out_v1 --workers 6
+        --out /data/voxel-feature-net-data/ahmedML/out_v1 --workers 6
 
 For each run, the files named in the dataset config (`files`: volume, body,
 geo_parameters) are downloaded from its `hf_repo` into <work>/run_<N>/ (default:
 a folder in the system temp directory, not the --out disk), built with
-cfd_rgba_net.build_case in a subprocess, and deleted after a successful build,
-so only the training data stays. After a failed build they are kept for
+voxel_feature_net.build_case in a subprocess, and deleted after a successful
+build, so only the training data stays. After a failed build they are kept for
 diagnosis; --keep keeps every download.
 
 Up to --workers builds run at the same time, each with --threads threads
@@ -124,7 +124,7 @@ def download(cfg: CaseConfig, run: int, work: Path) -> None:
 
 
 def build(cfg: CaseConfig, run: int, args: argparse.Namespace) -> bool:
-    """Build one run with ``cfd_rgba_net.build_case`` in a subprocess.
+    """Build one run with ``voxel_feature_net.build_case`` in a subprocess.
 
     The subprocess's output goes to ``<out>/log_<dataset>_run<run>.txt``, which
     an earlier run's log replaces.
@@ -152,7 +152,7 @@ def build(cfg: CaseConfig, run: int, args: argparse.Namespace) -> bool:
         sys.executable,
         "-u",
         "-m",
-        "cfd_rgba_net.build_case",
+        "voxel_feature_net.build_case",
         "--dataset",
         args.dataset,
         "--run",
@@ -177,7 +177,7 @@ def build(cfg: CaseConfig, run: int, args: argparse.Namespace) -> bool:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the ``cfd-rgba-net-batch`` command line.
+    """Run the ``voxel-feature-net-batch`` command line.
 
     Skips the runs whose store exists, then downloads and builds the others,
     ``--workers`` at a time. A failure is reported and does not stop the other
@@ -219,7 +219,7 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=None,
         help="where run files are downloaded "
-        "(default: <temp>/cfd-rgba-net-<dataset>)",
+        "(default: <temp>/voxel-feature-net-<dataset>)",
     )
     ap.add_argument(
         "--keep", action="store_true", help="keep the downloaded run files"
@@ -253,13 +253,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument(
         "extra",
         nargs="*",
-        help="extra args passed to cfd_rgba_net.build_case (after --)",
+        help="extra args passed to voxel_feature_net.build_case (after --)",
     )
     args = ap.parse_args(argv)
     cfg = CaseConfig.load(args.dataset)
     args.work = (
         args.work
-        or Path(tempfile.gettempdir()) / f"cfd-rgba-net-{cfg.dataset.lower()}"
+        or Path(tempfile.gettempdir())
+        / f"voxel-feature-net-{cfg.dataset.lower()}"
     )
     args.threads = args.threads or max(1, (os.cpu_count() or 1) // args.workers)
     runs = parse_runs(args.runs)

@@ -1,6 +1,6 @@
-"""cfd-rgba-net: learned per-voxel flow-feature probabilities.
+"""voxel-feature-net: learned per-voxel feature probabilities.
 
-For CFD volume rendering.
+On volumes resampled from unstructured grids.
 """
 
 __version__ = "0.1.0"
@@ -11,7 +11,7 @@ __version__ = "0.1.0"
 # contract_version differs, so stale configs fail loudly.
 CONTRACT_VERSION = "1.0"
 
-# Version of the label rules (configs/label_rules_v1.yaml + cfd_rgba_net.label).
-# LabelRules.load refuses a YAML whose label_rules_version differs, for the same
-# reason.
+# Version of the label rules (configs/label_rules_v1.yaml +
+# voxel_feature_net.label). LabelRules.load refuses a YAML whose
+# label_rules_version differs, for the same reason.
 LABEL_RULES_VERSION = "1"

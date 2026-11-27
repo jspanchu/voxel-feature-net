@@ -8,8 +8,8 @@ import zarr
 from vtkmodules.util.numpy_support import vtk_to_numpy
 from vtkmodules.vtkIOXML import vtkXMLImageDataReader
 
-from cfd_rgba_net.geometry import ImageSpec
-from cfd_rgba_net.io import save_case_zarr, save_vti, sha256
+from voxel_feature_net.geometry import ImageSpec
+from voxel_feature_net.io import save_case_zarr, save_vti, sha256
 
 SPEC = ImageSpec(origin=(1.0, 2.0, 3.0), dx=0.5, dims=(5, 4, 3))
 
