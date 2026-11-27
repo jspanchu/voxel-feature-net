@@ -1,7 +1,7 @@
 """
-Verification: gradient-based ingredients on analytic linear velocity fields, for
-which the mesh gradient is exact on any cell type, and their invariance to H and
-U_inf scaling.
+Verification: gradient-based vortex identification criteria on analytic linear
+velocity fields, for which the mesh gradient is exact on any cell type, and
+their invariance to H and U_inf scaling.
 """
 
 import numpy as np
@@ -9,8 +9,11 @@ import pytest
 from helpers import box_mesh, interior, set_linear_velocity
 from vtkmodules.util.numpy_support import numpy_to_vtk, vtk_to_numpy
 
-from cfd_rgba_net.ingredients import add_ingredients, gpu_criteria
 from cfd_rgba_net.preprocess import prepare_mesh
+from cfd_rgba_net.vortex_identification_criteria import (
+    add_vortex_identification_criteria,
+    gpu_criteria,
+)
 
 
 def arr(ug, name):
@@ -55,7 +58,9 @@ def test_linear_fields_exact(
     ug = box_mesh(tets=tets)
     set_linear_velocity(ug, field, both=both)
     prep = prepare_mesh(ug, flow_cfg())
-    checks = add_ingredients(prep.mesh, 1.0, criteria=criteria)
+    checks = add_vortex_identification_criteria(
+        prep.mesh, 1.0, criteria=criteria
+    )
     assert checks["gradient_of"] == (
         "cell U" if both else "point U"
     )  # U_cell is present iff the mesh has cell U
@@ -87,7 +92,7 @@ def test_scaling_invariance(flow_cfg):
             p=lambda X: 0.5 * 1.2 * U_inf**2 * 0.3 * X[:, 0] / s,
         )
         prep = prepare_mesh(ug, flow_cfg(U_inf=U_inf, rho=1.2))
-        add_ingredients(prep.mesh, s)
+        add_vortex_identification_criteria(prep.mesh, s)
         return {
             n: arr(prep.mesh, n).copy()
             for n in ("U_nd", "Cp", "Q_nd", "lambda2_nd", "omega_mag_nd")

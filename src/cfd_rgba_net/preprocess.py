@@ -44,7 +44,8 @@ from .geometry import CaseGeometry, ImageSpec, case_geometry, signed_distance
 
 # Array names on the prepared mesh.
 U_ND = "U_nd"  # point data, velocity / U_inf, mesh axes
-# point data; only the ingredients' check against the dataset's own Cp reads it
+# point data; only the vortex identification criteria check against the
+# dataset's own Cp reads it
 CP = "Cp"
 # cell data, velocity / U_inf (gradients only); present when the mesh has
 # cell velocity
@@ -227,8 +228,9 @@ def prepare_mesh(
     Velocity and pressure come from the data that ``cfg.field_source`` names,
     with no fallback to the other kind. For ``"cell"``, they are averaged to the
     points with ``vtkCellDataToPointData``. Whatever the source, the cell
-    velocity is also kept as ``U_cell`` when the mesh has it, because the label
-    ingredients take their gradients of it. Nothing is rotated.
+    velocity is also kept as ``U_cell`` when the mesh has it, because the
+    vortex identification criteria take their gradients of it. Nothing is
+    rotated.
 
     ``U_inf`` and ``p_inf`` come from the config, or from the mesh at
     ``flow.reference_probe``. The velocity becomes ``U_nd = U / U_inf`` and the
@@ -462,15 +464,15 @@ class CaseGrid:
         The voxel grid.
     geo : CaseGeometry
         The body and ground geometry.
-    ingredient_checks : dict
-        What the ``ingredients`` callable of ``resample_case`` returned, or
-        ``{}`` without one.
+    vortex_identification_criteria_checks : dict
+        What the ``vortex_identification_criteria`` callable of
+        ``resample_case`` returned, or ``{}`` without one.
     """
 
     image: dict[str, np.ndarray]
     spec: ImageSpec
     geo: CaseGeometry
-    ingredient_checks: dict
+    vortex_identification_criteria_checks: dict
 
 
 def resample_case(
@@ -480,7 +482,9 @@ def resample_case(
     body: vtkPolyData | None,
     names: list[str],
     H: float | None = None,
-    ingredients: Callable[[vtkUnstructuredGrid, float], dict] | None = None,
+    vortex_identification_criteria: (
+        Callable[[vtkUnstructuredGrid, float], dict] | None
+    ) = None,
     max_voxels: int | None = None,
     log: Callable[[str], None] | None = None,
 ) -> CaseGrid:
@@ -499,24 +503,29 @@ def resample_case(
         hole in the mesh. Then the grid spans the domain and ``H`` sets the
         scale.
     names : list[str]
-        The point arrays to probe. May include the ingredients.
+        The point arrays to probe. May include the vortex identification
+        criteria.
     H : float or None, optional
         The reference length, used only without a ``body``.
         ``cfg.reference_length`` overrides it.
-    ingredients : callable or None, optional
-        Called as ``ingredients(prep.mesh, geo.H)`` once the grid is known, to
-        add the label ingredients to the mesh (see
-        ``ingredients.add_ingredients``). It returns the checks. Not imported
-        here, as ``ingredients`` imports this module.
+    vortex_identification_criteria : callable or None, optional
+        Called as ``vortex_identification_criteria(prep.mesh, geo.H)`` once
+        the grid is known, to add the vortex identification criteria to the
+        mesh (see ``vortex_identification_criteria.``
+        ``add_vortex_identification_criteria``). It returns the checks. Not
+        imported here, as ``vortex_identification_criteria`` imports this
+        module.
     max_voxels : int or None, optional
-        Refuse a grid with more voxels than this, before ``ingredients`` runs.
+        Refuse a grid with more voxels than this, before
+        ``vortex_identification_criteria`` runs.
     log : callable or None, optional
         Called with one message (str) once the grid is known.
 
     Returns
     -------
     CaseGrid
-        The probed arrays, the grid, the geometry and the ingredient checks.
+        The probed arrays, the grid, the geometry and the vortex
+        identification criteria checks.
 
     Raises
     ------
@@ -559,7 +568,11 @@ def resample_case(
             "or raise --max-voxels"
         )
 
-    checks = ingredients(prep.mesh, geo.H) if ingredients else {}
+    checks = (
+        vortex_identification_criteria(prep.mesh, geo.H)
+        if vortex_identification_criteria
+        else {}
+    )
 
     prep.mesh.GetCellData().Initialize()
     pd = prep.mesh.GetPointData()

@@ -17,8 +17,8 @@ src/cfd_rgba_net/               # Listed in typical workflow order
     config.py                   loads the contract, label_rules and dataset YAML
     geometry.py                 Read body STL, compute voxel grid on the mesh axes, and SDF from body. 
     preprocess.py               Go from unstructured mesh to model input features (shared by training and inference)
-    ingredients.py              Q*, lambda2*, |omega|* on the native mesh (label teacher)
-    label.py                    applies label rules v1 as thresholds to the ingredients on the voxel grid
+    vortex_identification_criteria.py  Q*, lambda2*, |omega|* on the native mesh (label teacher)
+    label.py                    applies label rules v1 as thresholds to the vortex identification criteria on the voxel grid
     io.py                       Zarr v3 case store, vti writer, provenance (git commit, input SHA-256)
     build_case.py               generate one training case, end to end (CLI: cfd-rgba-net-build-case)
     batch.py                    executes build_case.py for a large batch of runs, downloading vtu files in parallel.

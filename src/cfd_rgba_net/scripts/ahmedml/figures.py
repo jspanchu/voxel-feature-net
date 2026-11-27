@@ -8,13 +8,14 @@ Progress figures (data trends and distributions) from the AhmedML case stores
                (2-D slices of two stores)
     hist       per-class histograms of the features, body_sdf and height
                (voxel sample)
-    corr       Spearman correlation of features, ingredients and labels
-               (voxel sample)
+    corr       Spearman correlation of features, vortex identification
+               criteria and labels (voxel sample)
 
 The voxel sample is --per-run random voxels outside the body (body_sdf > 0;
 seeded by run number) from each store: features (lambda2*, Q*, |omega|*,
-body_sdf, height), ingredients (Q*, lambda2*, |omega|*) and labels (vortex,
-shear_layer). It is drawn once per invocation and shared by hist and corr.
+body_sdf, height), vortex identification criteria (Q*, lambda2*, |omega|*) and
+labels (vortex, shear_layer). It is drawn once per invocation and shared by
+hist and corr.
 
 Needs matplotlib, which is not a declared dependency of the project: it is
 installed with vtk.
@@ -50,8 +51,12 @@ BODY = "#3a3a38"
 DIVERGING = LinearSegmentedColormap.from_list(
     "bluered", ["#d03b3b", "#f0efec", "#2a78d6"]
 )
-INGREDIENTS = ["Q_nd", "lambda2_nd", "omega_mag_nd"]
-INGREDIENT_NAMES = {"Q_nd": "Q*", "lambda2_nd": "λ₂*", "omega_mag_nd": "|ω|*"}
+VORTEX_IDENTIFICATION_CRITERIA = ["Q_nd", "lambda2_nd", "omega_mag_nd"]
+VORTEX_IDENTIFICATION_CRITERIA_NAMES = {
+    "Q_nd": "Q*",
+    "lambda2_nd": "λ₂*",
+    "omega_mag_nd": "|ω|*",
+}
 
 plt.rcParams.update(
     {
@@ -439,8 +444,8 @@ def sample_run(run, path, n):
     x : numpy.ndarray
         The features, ``body_sdf`` and ``height``, shape ``(5, n)``.
     ing : numpy.ndarray
-        Label ingredients ``Q*``, ``lambda2*`` and ``|omega|*``, shape ``(3,
-        n)``.
+        Vortex identification criteria ``Q*``, ``lambda2*`` and ``|omega|*``,
+        shape ``(3, n)``.
     y : numpy.ndarray
         Boolean labels, shape ``(C, n)``.
     channels : list[str]
@@ -471,7 +476,12 @@ def sample_run(run, path, n):
             g["height"].vindex[ijk][None],
         ]
     )
-    ing = np.stack([g["ingredients"][name].vindex[ijk] for name in INGREDIENTS])
+    ing = np.stack(
+        [
+            g["vortex_identification_criteria"][name].vindex[ijk]
+            for name in VORTEX_IDENTIFICATION_CRITERIA
+        ]
+    )
     y = take(g["labels"]).astype(bool)
     return x, ing, y, CHANNELS, a["class_names"]
 
@@ -494,8 +504,9 @@ def load_sample(out, per_run, max_runs=None, workers=8):
     Returns
     -------
     dict
-        ``x`` (features, body_sdf, height), ``ing`` (ingredients) and ``y``
-        (labels), each with the voxels of all stores along the last axis;
+        ``x`` (features, body_sdf, height), ``ing`` (vortex identification
+        criteria) and ``y`` (labels), each with the voxels of all stores along
+        the last axis;
         ``channels`` and ``classes`` (names); and ``ncase`` (number of stores).
     """
     paths = stores(out)
@@ -609,7 +620,8 @@ def fig_hist(s, fig_dir):
 
 
 def fig_corr(s, fig_dir):
-    """Plot the Spearman rank correlation of features, ingredients and labels.
+    """Plot the Spearman rank correlation of features, vortex identification
+    criteria and labels.
 
     Uses a random subsample of at most 2M voxels (seed 0). A column that is
     constant over the subsample, such as a class that never occurs, gives NaN.
@@ -640,12 +652,15 @@ def fig_corr(s, fig_dir):
     k = rng.choice(x.shape[1], min(2_000_000, x.shape[1]), replace=False)
     cols = (
         [x[i, k] for i in range(len(channels))]
-        + [ing[i, k] for i in range(len(INGREDIENTS))]
+        + [ing[i, k] for i in range(len(VORTEX_IDENTIFICATION_CRITERIA))]
         + [y[i, k].astype(np.float32) for i in range(len(classes))]
     )
     names = (
         [NAMES[c].replace(" ", "") for c in channels]
-        + [INGREDIENT_NAMES[n] for n in INGREDIENTS]
+        + [
+            VORTEX_IDENTIFICATION_CRITERIA_NAMES[n]
+            for n in VORTEX_IDENTIFICATION_CRITERIA
+        ]
         + [LABEL[c] for c in classes]
     )
     r = spearmanr(np.stack(cols, 1)).statistic
@@ -665,12 +680,15 @@ def fig_corr(s, fig_dir):
                 fontsize=7.5,
                 color=INK if abs(r[i, j]) < 0.6 else SURF,
             )
-    for p in [len(channels) - 0.5, len(channels) + len(INGREDIENTS) - 0.5]:
+    for p in [
+        len(channels) - 0.5,
+        len(channels) + len(VORTEX_IDENTIFICATION_CRITERIA) - 0.5,
+    ]:
         ax.axhline(p, color=SURF, linewidth=3)
         ax.axvline(p, color=SURF, linewidth=3)
-    ax.set_xlabel("features  |  label ingredients  |  labels")
+    ax.set_xlabel("features  |  vortex identification criteria  |  labels")
     ax.set_ylabel(
-        "labels  |  label ingredients  |  features"
+        "labels  |  vortex identification criteria  |  features"
     )  # rotated label reads bottom-to-top
     cb = fig.colorbar(im, ax=ax, shrink=0.8)
     cb.set_label("Spearman rank correlation")

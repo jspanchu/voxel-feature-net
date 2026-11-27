@@ -20,7 +20,7 @@ fields:
   pressure: [pMeanTrim]
 field_source: cell                 # the solver's cell values; the point arrays (same names) are interpolated from them
 
-# Arrays the dataset carries that the label ingredients are checked against (sanity checks only; optional).
+# Arrays the dataset carries that the vortex identification criteria are checked against (sanity checks only; optional).
 # There is no vorticity array, so the vorticity check is off.
 check_fields:
   cp: CpMeanTrim                   # pressure coefficient, (p - 0) / (0.5 U_inf^2)

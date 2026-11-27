@@ -29,7 +29,7 @@ IDX = {c: i for i, c in enumerate(CLASS_NAMES)}
 
 
 def quiet():
-    """Ingredients for which no rule fires."""
+    """Vortex identification criteria for which no rule fires."""
     z = np.zeros(DIMS, np.float32)
     return {"Q_nd": z.copy(), "lambda2_nd": z.copy(), "omega_mag_nd": z.copy()}
 

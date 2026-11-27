@@ -465,9 +465,9 @@ class CaseConfig:
         side faces. A small positive value keeps voxels off the mesh's faces,
         where the resampling probe can miss points.
     check_vorticity : str or None
-        Name of the dataset's own vorticity array in the cell data. The label
-        ingredients are compared with it as a sanity check. ``None`` skips the
-        check.
+        Name of the dataset's own vorticity array in the cell data. The vortex
+        identification criteria are compared with it as a sanity check.
+        ``None`` skips the check.
     check_cp : str or None
         Name of the dataset's own pressure-coefficient array in the point data.
         ``Cp`` is compared with it as a sanity check. ``None`` skips the check.
