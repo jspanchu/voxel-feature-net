@@ -146,3 +146,14 @@ class UNet3D(nn.Module):
         for up, dec, skip in zip(self.up, self.dec, reversed(skips[:-1])):
             y = dec(torch.cat([up(y), skip], dim=1))
         return self.head(y)
+
+
+def print_model(batch_size=8, depth=96, height=96, width=96, channels=3):
+    import torchinfo
+
+    B = batch_size
+    D, H, W = depth, height, width
+    C = channels
+    features = 2 * torch.randn((B, C, D, H, W)) - 1
+    model = UNet3D()
+    torchinfo.summary(model, input_data=[features])
