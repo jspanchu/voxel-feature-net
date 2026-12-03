@@ -33,12 +33,39 @@ src/voxel_feature_net/               # Listed in typical workflow order
         build_index.py              builds and caches the sampling index of every run of a split, in parallel (restartable)
         pilot.py                    trains the 3D UNet on the pilot subset, single GPU or torchrun (--overfit RUN for one run)
         orient_eval.py              scores checkpoints on re-oriented validation cases (axis permutations and flips)
+        time_methods.sh             times net, baseline and native-mesh labels with infer on every scored test run
+        results.py                  test-split IoU figures, render grids per run, and the timing table
 tests/                          verification suite (pytest)
 ```
 
 The grid has dx = H / 32, is aligned with the mesh axes and fills the dataset's domain (`domain` in its
 YAML, default the mesh bounds). There is no axis convention: the flow may run along any mesh axis, in
 either sign.
+
+## Download training data
+
+Prebuilt case stores are on the Hugging Face Hub, so you can skip building them.
+
+### AhmedML
+
+[jspanchu/ahmedml-voxel-features](https://huggingface.co/datasets/jspanchu/ahmedml-voxel-features) holds
+the 499 `ahmedml_run<N>.zarr` stores (~364 GB), built with label rules v1 and contract v1.0, and one
+metadata CSV per split (the rows of `configs/splits/ahmedml_v1.csv` plus a `store` column).
+
+```sh
+# everything
+hf download jspanchu/ahmedml-voxel-features --repo-type dataset --local-dir data/ahmedML/out_v1
+
+# one run
+hf download jspanchu/ahmedml-voxel-features --repo-type dataset --local-dir data/ahmedML/out_v1 \
+    --include "ahmedml_run280.zarr/*"
+
+# one split: train, validation, test_interp or test_extrap
+split=validation
+hf download jspanchu/ahmedml-voxel-features metadata/$split.csv --repo-type dataset --local-dir data/ahmedML/out_v1
+hf download jspanchu/ahmedml-voxel-features --repo-type dataset --local-dir data/ahmedML/out_v1 \
+    $(tail -n +2 data/ahmedML/out_v1/metadata/$split.csv | awk -F, '{printf "--include %s/* ", $NF}')
+```
 
 ## Build training data
 
@@ -52,6 +79,24 @@ voxel-feature-net-batch --dataset ahmedml --runs 1-499 \
     --out /data2/voxel-feature-net-data/ahmedML/out_v1 --workers 6
 voxel-feature-net-batch --dataset windsorml --runs 0-349 --out /data2/voxel-feature-net-data/windsorML/out_v1   # ~80 GB per build
 ```
+
+## Train
+
+Build the sampling index of the train split once (cached, restartable), then train the 3D UNet with
+`pilot.py`, on one GPU or several with `torchrun`:
+
+```sh
+python src/voxel_feature_net/scripts/ahmedml/build_index.py \
+    --out data/ahmedML/out_v1 --csv configs/splits/ahmedml_v1.csv --cache data/ahmedML/index
+
+torchrun --nproc_per_node=2 src/voxel_feature_net/scripts/ahmedml/pilot.py \
+    --stores data/ahmedML/out_v1 --cache data/ahmedML/index --out runs/pilot
+```
+
+By default it trains on the 100-run pilot subset of the train split (`--subset 368` takes all of it) and
+validates on 10 validation runs (`--val-count`). `<out>` receives `best.pt` (best validation IoU), `last.pt`
+and `curves.png`. `--overfit RUN` trains and validates on one run as a sanity check; `--resume <pt>
+--start-epoch N` continues an earlier run. See `pilot.py --help` for the rest.
 
 ## Inference on an unseen case
 
@@ -81,6 +126,36 @@ voxel grid, save them as point arrays of a .vti, and name them in channel order:
 ```sh
 voxel-feature-net-infer inputs.vti --arrays a b c --checkpoint runs/pilot/best.pt --out out/mine [--body body.stl]
 ```
+
+## Results
+
+`results.py` makes the result figures and tables of a trained net on the AhmedML test splits, from the outputs
+of three earlier steps:
+
+```sh
+# 1. scores of the net and the baseline against the native-mesh labels, one JSON per run and split
+for split in test_interp test_extrap; do
+    voxel-feature-net-evaluate --checkpoint runs/pilot/best.pt --baseline --split $split \
+        --stores data/ahmedML/out_v1 --out runs/pilot/eval_$split
+done
+
+# 2. renders and timing logs of net, baseline and labels with infer, on every scored test run; runs in
+#    SHOW (default 492 463 186 318) render all views into out/
+src/voxel_feature_net/scripts/ahmedml/time_methods.sh runs/pilot/best.pt data/ahmedML/timing out/timing
+
+# 3. the figures (into figures/) and the timing table
+python src/voxel_feature_net/scripts/ahmedml/results.py iou --eval runs/pilot --fig figures
+python src/voxel_feature_net/scripts/ahmedml/results.py views --runs 492 463 186 318 --renders out --fig figures
+python src/voxel_feature_net/scripts/ahmedml/results.py timing --logs out/timing
+```
+
+- `iou` writes `iou_<split>.png`: each run's IoU of net and baseline against slant angle, with the IoU pooled
+  over the split.
+- `views` writes `views_run<N>.png` and `views_run<N>_domain.png`: baseline, net, truth and net uncertainty,
+  one row per view.
+- `timing` prints the mean and standard deviation of each method's per-stage time and peak memory.
+
+If you train with `--levels` other than 5, pass the same value to `voxel-feature-net-evaluate`.
 
 ## Tests
 
